@@ -1,14 +1,20 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './HorizontalTrackList.css';
 
-export default function HorizontalTrackList({ title, items = [], onPlay, isAlbum = false }) {
+export default function HorizontalTrackList({ title, items = [], onPlay, isAlbum = false, seeAllLink }) {
+  const navigate = useNavigate();
   if (!items || items.length === 0) return null;
 
   return (
     <div className="horizontal-list-container">
       <div className="horizontal-list-header">
         <div className="horizontal-list-title">{title}</div>
-        <div className="horizontal-list-see-all">See all</div>
+        {seeAllLink && (
+          <div className="horizontal-list-see-all" onClick={() => navigate(seeAllLink)} style={{ cursor: 'pointer' }}>
+            See all
+          </div>
+        )}
       </div>
       
       <div className="horizontal-list-row">

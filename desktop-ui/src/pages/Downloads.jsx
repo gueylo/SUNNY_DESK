@@ -4,13 +4,9 @@ import { usePlayer } from '../context/PlayerContext';
 import TopCharts from '../components/TopCharts';
 
 export default function Downloads() {
-  const { playTrack } = usePlayer();
+  const { playTrack, downloadedTracks } = usePlayer();
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q')?.toLowerCase() || '';
-
-  // Currently we don't have a downloadedTracks list in PlayerContext,
-  // so we simulate an empty list for now until the download feature is built.
-  const downloadedTracks = [];
 
   const filteredTracks = downloadedTracks.filter(t => 
     t.title.toLowerCase().includes(query) || 

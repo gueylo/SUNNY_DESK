@@ -96,6 +96,81 @@ export const searchMusicByLocation = async (locationString) => {
   return await searchMusic(query, 'all');
 };
 
+export const getUserLocation = async () => {
+  return new Promise((resolve) => {
+    // Try device location first
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords;
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.address && data.address.country) {
+                return resolve(data.address.country);
+              }
+            }
+            throw new Error("Reverse geocoding failed");
+          } catch (e) {
+            console.warn("Device location reverse geocoding failed, falling back to IP", e);
+            fallbackToIp();
+          }
+        },
+        (error) => {
+          console.warn("Device location denied or unavailable, falling back to IP", error);
+          fallbackToIp();
+        },
+        { timeout: 5000, maximumAge: 60000 }
+      );
+    } else {
+      fallbackToIp();
+    }
+
+    async function fallbackToIp() {
+      try {
+        const response = await fetch('http://ip-api.com/json/');
+        if (!response.ok) throw new Error('Failed to get IP location');
+        const data = await response.json();
+        resolve(data.country || 'Global');
+      } catch(e) {
+        console.warn('Geolocation fallback failed:', e);
+        resolve('Global');
+      }
+    }
+  });
+};
+
+export const searchPlaylistsByLocation = async (locationString) => {
+  if (!locationString || locationString === 'Global') return [];
+  try {
+    let query = `Top Hits ${locationString}`;
+    const locLower = locationString.toLowerCase();
+    if (locLower.includes('kigali') || locLower.includes('rwanda')) {
+      query = 'Rwandan hits';
+    }
+
+    const response = await fetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(query)}&limit=10`);
+    if (!response.ok) throw new Error('Failed to search local playlists');
+    const data = await response.json();
+
+    if (data && data.data) {
+      return data.data.map(pl => ({
+        id: `dz_artist_playlist_${pl.id}`,
+        title: pl.title,
+        artist: pl.user ? pl.user.name : 'Deezer',
+        creator: pl.user ? pl.user.name : 'Deezer',
+        type: 'playlist',
+        imageUrl: pl.picture_xl || pl.picture_big || pl.picture || 'https://via.placeholder.com/250'
+      }));
+    }
+    return [];
+  } catch(e) {
+    console.warn("Failed to get local playlists:", e);
+    return [];
+  }
+};
+
 export const getTopArtists = async () => {
   try {
     const response = await fetch('https://api.deezer.com/chart/0/artists?limit=100');
@@ -409,6 +484,39 @@ export const getSimilarTracks = async (track) => {
     return [];
   } catch (error) {
     console.warn("Failed to get similar tracks:", error);
+    return [];
+  }
+};
+
+const CACHE_KEY = 'deezer_genres';
+const CACHE_TIME_KEY = 'deezer_genres_time';
+const HOURS_25 = 25 * 60 * 60 * 1000;
+
+export const getCachedGenres = async () => {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+    
+    if (cached && cachedTime && (Date.now() - parseInt(cachedTime, 10) < HOURS_25)) {
+      return JSON.parse(cached);
+    }
+    
+    const response = await fetch('https://api.deezer.com/genre');
+    if (!response.ok) throw new Error('Failed to fetch genres');
+    const data = await response.json();
+    
+    if (data && data.data) {
+      const genres = data.data.filter(g => g.id !== 0);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(genres));
+      localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
+      return genres;
+    }
+    return [];
+  } catch (error) {
+    console.warn("Failed to get cached genres:", error);
+    // If fetch fails, try to return expired cache if it exists
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) return JSON.parse(cached);
     return [];
   }
 };

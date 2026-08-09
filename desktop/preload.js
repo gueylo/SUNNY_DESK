@@ -14,5 +14,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onStateUpdate: (callback) => ipcRenderer.on('sync-state-to-mini', (_event, state) => callback(state)),
   
   // Settings sync for Advanced Controllers
-  updateAdvancedControls: (config) => ipcRenderer.send('update-advanced-controls', config)
+  updateAdvancedControls: (config) => ipcRenderer.send('update-advanced-controls', config),
+
+  // Mobile Connect
+  getMobileSyncInfo: () => ipcRenderer.invoke('get-mobile-sync-info'),
+  syncStateToMobile: (state) => ipcRenderer.send('sync-state-to-mobile', state),
+  onMobileCommand: (callback) => ipcRenderer.on('on-mobile-command', (_event, data) => callback(data))
 });

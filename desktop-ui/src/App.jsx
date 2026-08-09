@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, HashRouter } from 'react-router-dom';
 import './App.css';
 import Sidebar from './components/Sidebar';
 import TopNav from './components/TopNav';
@@ -36,7 +36,7 @@ function App() {
   return (
     <ThemeProvider>
       <PlayerProvider>
-        <BrowserRouter>
+        <HashRouter>
           <div className="app-container">
             <div className="main-layout-top">
               <Sidebar />
@@ -65,7 +65,7 @@ function App() {
             </div>
             <Player />
           </div>
-        </BrowserRouter>
+        </HashRouter>
       </PlayerProvider>
     </ThemeProvider>
   );

@@ -3,6 +3,7 @@ import { getSimilarTracks } from '../services/musicMetadataService';
 import { resolveListenFreeAudio } from '../services/listenfreeAudioService';
 import { extractJioSaavnAudioUrl } from '../services/jiosaavnAudioService';
 import { resolveSoundCloudAudio } from '../services/soundcloudAudioService';
+import { saveTrack, getTrackAudio, getDownloadedTracks, deleteTrack } from '../services/offlineAudioService';
 
 const PlayerContext = createContext();
 
@@ -19,8 +20,11 @@ export function PlayerProvider({ children }) {
   const [repeatMode, setRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
   
   const [likedTracks, setLikedTracks] = useState([]);
+  const [likedAlbums, setLikedAlbums] = useState([]);
   const [recentlyPlayedTracks, setRecentlyPlayedTracks] = useState([]);
   const [followedArtists, setFollowedArtists] = useState([]);
+  const [downloadedTrackIds, setDownloadedTrackIds] = useState(new Set());
+  const [downloadedTracks, setDownloadedTracks] = useState([]);
   
   const [volume, setVolumeState] = useState(() => {
     const savedVol = localStorage.getItem('playerVolume');
@@ -82,6 +86,17 @@ export function PlayerProvider({ children }) {
         currentTime,
         duration
       });
+
+      if (window.electronAPI.syncStateToMobile) {
+        window.electronAPI.syncStateToMobile({
+          currentTrack,
+          isPlaying,
+          currentTime,
+          duration,
+          queue,
+          currentIndex
+        });
+      }
     }
   }, [queue, currentIndex, currentTrack, repeatMode, isShuffle, isPlaying, currentTime, duration]);
 
@@ -96,6 +111,16 @@ export function PlayerProvider({ children }) {
         if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
         if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
       });
+
+      if (window.electronAPI.onMobileCommand) {
+        window.electronAPI.onMobileCommand(({ command, payload }) => {
+          if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
+          if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
+          if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
+          if (command === 'playTrack' && commandHandlers.current.playTrack) commandHandlers.current.playTrack(payload.track, payload.queue);
+          if (command === 'seekTo' && commandHandlers.current.seekTo) commandHandlers.current.seekTo(payload.seconds);
+        });
+      }
     }
 
     // Set up Native OS Taskbar / Tray Action Handlers
@@ -111,6 +136,9 @@ export function PlayerProvider({ children }) {
       const storedLiked = localStorage.getItem('likedTracks');
       if (storedLiked) setLikedTracks(JSON.parse(storedLiked));
       
+      const storedLikedAlbums = localStorage.getItem('likedAlbums');
+      if (storedLikedAlbums) setLikedAlbums(JSON.parse(storedLikedAlbums));
+      
       const storedRecent = localStorage.getItem('recentlyPlayedTracks');
       if (storedRecent) setRecentlyPlayedTracks(JSON.parse(storedRecent));
 
@@ -124,6 +152,11 @@ export function PlayerProvider({ children }) {
         if (state.queue) setQueue(state.queue);
         if (state.currentIndex !== undefined) setCurrentIndex(state.currentIndex);
       }
+
+      getDownloadedTracks().then(tracks => {
+        setDownloadedTrackIds(new Set(tracks.map(t => t.id)));
+        setDownloadedTracks(tracks);
+      });
     } catch(e) {}
 
     const audio = audioRef.current;
@@ -184,16 +217,21 @@ export function PlayerProvider({ children }) {
     try {
       let url = null;
       
-      // 1. ListenFree Extraction
-      if (!url) url = await resolveListenFreeAudio(track);
-      // 2. JioSaavn Extraction
-      if (!url) url = await extractJioSaavnAudioUrl(track);
-      // 3. SoundCloud Extraction
-      if (!url) url = await resolveSoundCloudAudio(track);
+      const offlineBlob = await getTrackAudio(track.id);
+      if (offlineBlob) {
+        url = URL.createObjectURL(offlineBlob);
+      } else {
+        // 1. ListenFree Extraction
+        if (!url) url = await resolveListenFreeAudio(track);
+        // 2. JioSaavn Extraction
+        if (!url) url = await extractJioSaavnAudioUrl(track);
+        // 3. SoundCloud Extraction
+        if (!url) url = await resolveSoundCloudAudio(track);
 
-      // 4. Final fallback to preview
-      if (!url && track.previewUrl) {
-        url = track.previewUrl;
+        // 4. Final fallback to preview
+        if (!url && track.previewUrl) {
+          url = track.previewUrl;
+        }
       }
 
       if (url) {
@@ -345,13 +383,63 @@ export function PlayerProvider({ children }) {
     });
   };
 
+  const toggleLikeAlbum = (albumObj) => {
+    setLikedAlbums(prev => {
+      const isLiked = prev.some(a => a.id === albumObj.id);
+      const next = isLiked ? prev.filter(a => a.id !== albumObj.id) : [albumObj, ...prev];
+      localStorage.setItem('likedAlbums', JSON.stringify(next));
+      return next;
+    });
+  };
+
   const toggleShuffle = () => setIsShuffle(s => !s);
   const toggleRepeat = () => setRepeatMode(r => r === 'off' ? 'all' : r === 'all' ? 'one' : 'off');
+
+  const downloadTrack = async (track) => {
+    if (!track) return false;
+    try {
+      let url = null;
+      if (!url) url = await resolveListenFreeAudio(track);
+      if (!url) url = await extractJioSaavnAudioUrl(track);
+      if (!url) url = await resolveSoundCloudAudio(track);
+      if (!url && track.previewUrl) url = track.previewUrl;
+      
+      if (!url) throw new Error("No URL to download");
+      
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch audio data");
+      
+      const blob = await response.blob();
+      await saveTrack(track, blob);
+      
+      setDownloadedTrackIds(prev => new Set(prev).add(track.id));
+      setDownloadedTracks(prev => {
+        if (prev.some(t => t.id === track.id)) return prev;
+        return [{ ...track, downloadedAt: Date.now() }, ...prev];
+      });
+      return true;
+    } catch(e) {
+      console.warn("Download failed", e);
+      return false;
+    }
+  };
+
+  const removeDownload = async (trackId) => {
+    await deleteTrack(trackId);
+    setDownloadedTrackIds(prev => {
+      const next = new Set(prev);
+      next.delete(trackId);
+      return next;
+    });
+    setDownloadedTracks(prev => prev.filter(t => t.id !== trackId));
+  };
 
   commandHandlers.current = {
     togglePlay,
     nextTrack: () => handleNextTrack(false),
-    prevTrack
+    prevTrack,
+    playTrack,
+    seekTo
   };
 
   return (
@@ -374,11 +462,17 @@ export function PlayerProvider({ children }) {
       toggleRepeat,
       likedTracks,
       toggleLikeTrack,
+      likedAlbums,
+      toggleLikeAlbum,
       recentlyPlayedTracks,
       followedArtists,
       toggleFollowArtist,
       volume,
-      setVolume
+      setVolume,
+      downloadedTrackIds,
+      downloadedTracks,
+      downloadTrack,
+      removeDownload
     }}>
       {children}
     </PlayerContext.Provider>

@@ -2,23 +2,48 @@ const { app, BrowserWindow, ipcMain, screen, Tray, nativeImage } = require('elec
 const serve = require('electron-serve');
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
+const mobileSyncServer = require('./mobileSyncServer');
 
-const loadURL = serve({ directory: 'app' });
+const loadURL = serve({ directory: 'dist' });
 
 let mainWindow;
 let miniWindow;
+let splashWindow;
 
 let isDynamicIslandEnabled = false;
 
 (async () => {
   await app.whenReady();
+  
+  const { session } = require('electron');
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    if (permission === 'geolocation') {
+      callback(true);
+    } else {
+      callback(false);
+    }
+  });
+
   autoUpdater.checkForUpdatesAndNotify();
+  mobileSyncServer.start();
+
+  splashWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    transparent: true,
+    frame: false,
+    alwaysOnTop: true,
+    resizable: false,
+    show: true
+  });
+  splashWindow.loadFile(path.join(__dirname, 'splash.html'));
 
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     minWidth: 800,
     minHeight: 600,
+    show: false, // Don't show until ready
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -52,14 +77,36 @@ let isDynamicIslandEnabled = false;
     }
   });
 
+  let isReady = false;
+  let isTimerDone = false;
+
+  const showMainApp = () => {
+    if (isReady && isTimerDone) {
+      if (splashWindow) {
+        splashWindow.close();
+        splashWindow = null;
+      }
+      mainWindow.show();
+    }
+  };
+
+  setTimeout(() => {
+    isTimerDone = true;
+    showMainApp();
+  }, 4000);
+
+  mainWindow.once('ready-to-show', () => {
+    isReady = true;
+    showMainApp();
+  });
+
   // Load the React app. Main window gets the root, mini window gets the /mini route
   // In production (served from file://), HashRouter is required.
   await loadURL(mainWindow);
-  mainWindow.loadURL('app://-/index.html');
   
   // Also load the same app instance into miniWindow but at the /mini route
   await loadURL(miniWindow);
-  miniWindow.loadURL('app://-/mini');
+  miniWindow.loadURL('app://-/#/mini');
   
   // Window visibility toggles based on mainWindow minimize and settings
   mainWindow.on('minimize', () => {
@@ -93,6 +140,21 @@ ipcMain.on('update-advanced-controls', (event, config) => {
 ipcMain.on('player-command-from-mini', (event, command) => {
   if (mainWindow) {
     mainWindow.webContents.send('player-command', command);
+  }
+});
+
+// Mobile Sync IPC
+ipcMain.handle('get-mobile-sync-info', () => {
+  return mobileSyncServer.getSyncInfo();
+});
+
+ipcMain.on('sync-state-to-mobile', (event, state) => {
+  mobileSyncServer.broadcastState(state);
+});
+
+mobileSyncServer.on('mobile-command', (command, payload) => {
+  if (mainWindow) {
+    mainWindow.webContents.send('on-mobile-command', { command, payload });
   }
 });
 

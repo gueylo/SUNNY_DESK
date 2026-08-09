@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Sidebar.css';
-import { FiHome, FiCompass, FiClock, FiHeart, FiFolder, FiPlusSquare, FiSpeaker, FiMusic } from 'react-icons/fi';
+import { FiHome, FiCompass, FiClock, FiHeart, FiFolder, FiPlusSquare, FiSpeaker, FiMusic, FiSmartphone } from 'react-icons/fi';
 import { BiAlbum, BiUser } from 'react-icons/bi';
 import { NavLink } from 'react-router-dom';
+import MobileConnectModal from './MobileConnectModal';
 
 export default function Sidebar() {
+  const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
   return (
     <div className="sidebar">
       <div className="logo">
@@ -47,15 +49,19 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <div className="device-widget">
+      <div className="device-widget" style={{ cursor: 'pointer' }} onClick={() => setIsMobileModalOpen(true)}>
         <div className="device-icon">
-          <FiSpeaker size={20} color="#1a1a1a" />
+          <FiSmartphone size={20} color="var(--accent-primary)" />
         </div>
         <div className="device-info">
-          <span className="device-name">Desktop Audio</span>
-          <span className="device-status">Playing on Device</span>
+          <span className="device-name">Mobile Connect</span>
+          <span className="device-status">Link your device</span>
         </div>
       </div>
+
+      {isMobileModalOpen && (
+        <MobileConnectModal onClose={() => setIsMobileModalOpen(false)} />
+      )}
     </div>
   );
 }

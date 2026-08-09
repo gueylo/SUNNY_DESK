@@ -10,7 +10,7 @@ export default function TopArtists({ artists = [] }) {
     <div className="top-artists-container">
       <div className="section-header">
         <div className="section-title">Top Artists</div>
-        <div className="see-all">See all</div>
+        <div className="see-all" onClick={() => navigate('/artists')} style={{ cursor: 'pointer' }}>See all</div>
       </div>
       
       <div className="artists-row">

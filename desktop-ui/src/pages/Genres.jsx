@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getCachedGenres } from '../services/musicMetadataService';
 import '../components/Genres.css';
 
 const CARD_COLORS = [
@@ -16,14 +17,8 @@ export default function Genres() {
   const query = searchParams.get('q')?.toLowerCase() || '';
 
   useEffect(() => {
-    fetch('https://api.deezer.com/genre')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.data) {
-          // Filter out "All" if it exists, keep the rest
-          setGenres(data.data.filter(g => g.id !== 0));
-        }
-      })
+    getCachedGenres()
+      .then(data => setGenres(data))
       .catch(console.error);
   }, []);
 

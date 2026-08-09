@@ -8,9 +8,27 @@ import './AlbumProfile.css';
 export default function AlbumProfile() {
   const { id } = useParams();
   const [album, setAlbum] = useState(null);
-  const { playTrack, currentTrack, isPlaying, togglePlay, isShuffle, toggleShuffle } = usePlayer();
+  const { 
+    playTrack, currentTrack, isPlaying, togglePlay, isShuffle, toggleShuffle,
+    likedAlbums, toggleLikeAlbum, downloadTrack, downloadedTrackIds
+  } = usePlayer();
   
+  const [isDownloading, setIsDownloading] = useState(false);
+
   const isCurrentAlbumPlaying = currentTrack && album && album.tracks.some(t => t.id === currentTrack.id);
+  
+  const isLiked = album && likedAlbums.some(a => a.id === album.id);
+  const isFullyDownloaded = album && album.tracks.length > 0 && album.tracks.every(t => downloadedTrackIds.has(t.id));
+
+  const handleDownloadAll = async () => {
+    setIsDownloading(true);
+    for (const track of album.tracks) {
+      if (!downloadedTrackIds.has(track.id)) {
+        await downloadTrack(track);
+      }
+    }
+    setIsDownloading(false);
+  };
 
   useEffect(() => {
     if (id) {
@@ -71,8 +89,22 @@ export default function AlbumProfile() {
           )}
         </div>
         
-        <FaHeart className="album-action-icon" size={28} style={{ color: 'var(--accent-primary)' }} />
-        <FaArrowCircleDown className="album-action-icon" size={28} />
+        <FaHeart 
+          className="album-action-icon" 
+          size={28} 
+          style={{ color: isLiked ? 'var(--accent-primary)' : '#fff', cursor: 'pointer' }}
+          onClick={() => toggleLikeAlbum(album)}
+        />
+        <FaArrowCircleDown 
+          className="album-action-icon" 
+          size={28} 
+          style={{ 
+            color: isFullyDownloaded ? 'var(--accent-primary)' : '#fff', 
+            opacity: isDownloading ? 0.5 : 1, 
+            cursor: isDownloading ? 'not-allowed' : 'pointer' 
+          }}
+          onClick={!isDownloading && !isFullyDownloaded ? handleDownloadAll : undefined}
+        />
         
         <FaRandom 
           className="album-action-icon" 

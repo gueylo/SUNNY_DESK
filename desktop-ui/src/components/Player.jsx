@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import './Player.css';
-import { FiRepeat, FiSkipBack, FiPlay, FiPause, FiSkipForward, FiShuffle, FiHeart, FiMic, FiList, FiVolume2, FiDownload } from 'react-icons/fi';
+import { FiRepeat, FiSkipBack, FiPlay, FiPause, FiSkipForward, FiShuffle, FiHeart, FiMic, FiList, FiVolume2, FiDownload, FiCheckCircle } from 'react-icons/fi';
 import { usePlayer } from '../context/PlayerContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,8 +22,25 @@ export default function Player() {
     likedTracks,
     toggleLikeTrack,
     volume,
-    setVolume
+    setVolume,
+    downloadTrack,
+    removeDownload,
+    downloadedTrackIds
   } = usePlayer();
+
+  const [isDownloading, setIsDownloading] = useState(false);
+  const isDownloaded = currentTrack && downloadedTrackIds.has(currentTrack.id);
+
+  const handleDownloadClick = async () => {
+    if (!currentTrack) return;
+    if (isDownloaded) {
+      await removeDownload(currentTrack.id);
+    } else {
+      setIsDownloading(true);
+      await downloadTrack(currentTrack);
+      setIsDownloading(false);
+    }
+  };
 
   const isLiked = currentTrack && likedTracks.some(t => t.id === currentTrack.id);
 
@@ -105,7 +122,14 @@ export default function Player() {
         <div className="volume-bar" onClick={handleVolumeClick}>
           <div className="volume-progress" style={{ width: `${volume * 100}%` }}></div>
         </div>
-        <button className="right-btn"><FiDownload size={16} /></button>
+        <button 
+          className="right-btn" 
+          onClick={handleDownloadClick}
+          disabled={isDownloading}
+          style={{ color: isDownloaded ? 'var(--accent-primary)' : 'inherit', opacity: isDownloading ? 0.5 : 1 }}
+        >
+          {isDownloaded ? <FiCheckCircle size={16} /> : <FiDownload size={16} />}
+        </button>
       </div>
     </div>
   );
