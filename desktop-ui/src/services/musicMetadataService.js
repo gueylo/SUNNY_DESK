@@ -9,9 +9,9 @@ export const searchDeezer = async (query) => {
     if (data && data.data && data.data.length > 0) {
       return data.data.map(track => ({
         id: `dz_${track.id}`,
-        title: track.title,
-        artist: track.artist.name,
-        album: track.album.title,
+        title: track.title ? (typeof track.title === 'string' ? track.title.replace(/deezer/ig, 'SUNNY+') : track.title) : track.title,
+        artist: track.artist.name ? (typeof track.artist.name === 'string' ? track.artist.name.replace(/deezer/ig, 'SUNNY+') : track.artist.name) : track.artist.name,
+        album: track.album.title ? (typeof track.album.title === 'string' ? track.album.title.replace(/deezer/ig, 'SUNNY+') : track.album.title) : track.album.title,
         duration: track.duration, // in seconds
         previewUrl: track.preview,
         imageUrl: track.album?.cover_xl || track.album?.cover_big || track.album?.cover || 'https://via.placeholder.com/150',
@@ -179,7 +179,7 @@ export const getTopArtists = async () => {
     if (data && data.data) {
       return data.data.map(artist => ({
         id: `artist_${artist.id}`,
-        title: artist.name,
+        title: artist.name ? (typeof artist.name === 'string' ? artist.name.replace(/deezer/ig, 'SUNNY+') : artist.name) : artist.name,
         type: 'artist',
         imageUrl: artist.picture_xl || artist.picture_big || artist.picture || 'https://via.placeholder.com/150',
       }));
@@ -199,8 +199,8 @@ export const getTopAlbums = async () => {
     if (data && data.data) {
       return data.data.map(album => ({
         id: `album_${album.id}`,
-        title: album.title,
-        artist: album.artist.name,
+        title: album.title ? (typeof album.title === 'string' ? album.title.replace(/deezer/ig, 'SUNNY+') : album.title) : album.title,
+        artist: album.artist.name ? (typeof album.artist.name === 'string' ? album.artist.name.replace(/deezer/ig, 'SUNNY+') : album.artist.name) : album.artist.name,
         type: 'album',
         imageUrl: album.cover_xl || album.cover_big || album.cover || 'https://via.placeholder.com/150',
       }));
@@ -220,8 +220,8 @@ export const searchAlbums = async (query) => {
     if (data && data.data) {
       return data.data.map(album => ({
         id: `album_${album.id}`,
-        title: album.title,
-        artist: album.artist ? album.artist.name : 'Various Artists',
+        title: album.title ? (typeof album.title === 'string' ? album.title.replace(/deezer/ig, 'SUNNY+') : album.title) : album.title,
+        artist: album.artist && album.artist.name ? album.artist.name.replace(/deezer/ig, 'SUNNY+') : 'Various Artists',
         type: 'album',
         imageUrl: album.cover_xl || album.cover_big || album.cover || 'https://via.placeholder.com/150',
       }));
@@ -241,8 +241,8 @@ export const searchArtists = async (query) => {
     if (data && data.data) {
       return data.data.map(artist => ({
         id: `artist_${artist.id}`,
-        title: artist.name,
-        name: artist.name,
+        title: artist.name ? (typeof artist.name === 'string' ? artist.name.replace(/deezer/ig, 'SUNNY+') : artist.name) : artist.name,
+        name: artist.name ? (typeof artist.name === 'string' ? artist.name.replace(/deezer/ig, 'SUNNY+') : artist.name) : artist.name,
         type: 'artist',
         imageUrl: artist.picture_xl || artist.picture_big || artist.picture || 'https://via.placeholder.com/150',
       }));
@@ -283,9 +283,9 @@ export const getArtistTopTracks = async (artistId) => {
     if (data && data.data && data.data.length > 0) {
       return data.data.map(track => ({
         id: `dz_${track.id}`,
-        title: track.title,
-        artist: track.artist.name,
-        album: track.album.title,
+        title: track.title ? (typeof track.title === 'string' ? track.title.replace(/deezer/ig, 'SUNNY+') : track.title) : track.title,
+        artist: track.artist.name ? (typeof track.artist.name === 'string' ? track.artist.name.replace(/deezer/ig, 'SUNNY+') : track.artist.name) : track.artist.name,
+        album: track.album.title ? (typeof track.album.title === 'string' ? track.album.title.replace(/deezer/ig, 'SUNNY+') : track.album.title) : track.album.title,
         duration: track.duration,
         previewUrl: track.preview,
         imageUrl: track.album?.cover_xl || track.album?.cover_big || track.album?.cover || 'https://via.placeholder.com/150',
@@ -312,7 +312,7 @@ export const getAlbumDetails = async (albumId) => {
     if (data.tracks && data.tracks.data) {
       tracks = data.tracks.data.map(track => ({
         id: `dz_${track.id}`,
-        title: track.title,
+        title: track.title ? (typeof track.title === 'string' ? track.title.replace(/deezer/ig, 'SUNNY+') : track.title) : track.title,
         artist: track.artist ? track.artist.name : (data.artist ? data.artist.name : 'Unknown Artist'),
         album: data.title,
         duration: track.duration,
@@ -326,7 +326,7 @@ export const getAlbumDetails = async (albumId) => {
 
     return {
       id: `album_${data.id}`,
-      title: data.title,
+      title: data.title ? (typeof data.title === 'string' ? data.title.replace(/deezer/ig, 'SUNNY+') : data.title) : data.title,
       artist: data.artist?.name || 'Unknown Artist',
       imageUrl: data.cover_xl || data.cover_big || data.cover || 'https://via.placeholder.com/600',
       tracks: tracks
@@ -347,7 +347,7 @@ export const getArtistAlbums = async (artistId) => {
     if (data && data.data && data.data.length > 0) {
       return data.data.map(album => ({
         id: `album_${album.id}`,
-        title: album.title,
+        title: album.title ? (typeof album.title === 'string' ? album.title.replace(/deezer/ig, 'SUNNY+') : album.title) : album.title,
         artist: album.artist ? album.artist.name : 'Unknown Artist',
         type: 'album',
         imageUrl: album.cover_xl || album.cover_big || album.cover || 'https://via.placeholder.com/150',
@@ -371,7 +371,7 @@ export const getPlaylistDetails = async (playlistId) => {
     if (data.tracks && data.tracks.data) {
       tracks = data.tracks.data.map(track => ({
         id: `dz_${track.id}`,
-        title: track.title,
+        title: track.title ? (typeof track.title === 'string' ? track.title.replace(/deezer/ig, 'SUNNY+') : track.title) : track.title,
         artist: track.artist ? track.artist.name : (data.artist ? data.artist.name : 'Unknown Artist'),
         album: track.album ? track.album.title : data.title,
         duration: track.duration,
@@ -385,7 +385,7 @@ export const getPlaylistDetails = async (playlistId) => {
 
     return {
       id: `playlist_${data.id}`,
-      title: data.title,
+      title: data.title ? (typeof data.title === 'string' ? data.title.replace(/deezer/ig, 'SUNNY+') : data.title) : data.title,
       artist: data.creator?.name || 'Unknown Creator',
       imageUrl: data.picture_xl || data.picture_big || data.picture || 'https://via.placeholder.com/600',
       tracks: tracks
