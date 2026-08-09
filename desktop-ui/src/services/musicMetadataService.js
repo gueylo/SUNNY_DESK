@@ -157,9 +157,9 @@ export const searchPlaylistsByLocation = async (locationString) => {
     if (data && data.data) {
       return data.data.map(pl => ({
         id: `dz_artist_playlist_${pl.id}`,
-        title: pl.title,
-        artist: pl.user ? pl.user.name : 'SUNNY+',
-        creator: pl.user ? pl.user.name : 'SUNNY+',
+        title: pl.title ? pl.title.replace(/deezer/ig, 'SUNNY+') : pl.title,
+        artist: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
+        creator: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
         type: 'playlist',
         imageUrl: pl.picture_xl || pl.picture_big || pl.picture || 'https://via.placeholder.com/250'
       }));
@@ -415,9 +415,9 @@ export const getPlaylistsForArtists = async (artists) => {
     
     return allPlaylists.map(pl => ({
       id: `dz_artist_playlist_${pl.id}`,
-      title: pl.title,
-      artist: pl.user ? pl.user.name : 'SUNNY+',
-      creator: pl.user ? pl.user.name : 'SUNNY+',
+      title: pl.title ? pl.title.replace(/deezer/ig, 'SUNNY+') : pl.title,
+      artist: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
+      creator: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
       type: 'playlist',
       imageUrl: pl.picture_xl || pl.picture_big || pl.picture || 'https://via.placeholder.com/250'
     }));
@@ -436,9 +436,9 @@ export const getPlaylistsByGenre = async (genreName) => {
     if (data && data.data) {
       return data.data.map(pl => ({
         id: `dz_artist_playlist_${pl.id}`,
-        title: pl.title,
-        artist: pl.user ? pl.user.name : 'SUNNY+',
-        creator: pl.user ? pl.user.name : 'SUNNY+',
+        title: pl.title ? pl.title.replace(/deezer/ig, 'SUNNY+') : pl.title,
+        artist: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
+        creator: pl.user ? pl.user.name.replace(/deezer/ig, 'SUNNY+') : 'SUNNY+',
         type: 'playlist',
         imageUrl: pl.picture_xl || pl.picture_big || pl.picture || 'https://via.placeholder.com/250'
       }));
