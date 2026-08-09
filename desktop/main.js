@@ -8,7 +8,7 @@ const loadURL = serve({ directory: 'app' });
 let mainWindow;
 let miniWindow;
 
-let isDynamicIslandEnabled = true;
+let isDynamicIslandEnabled = false;
 
 (async () => {
   await app.whenReady();

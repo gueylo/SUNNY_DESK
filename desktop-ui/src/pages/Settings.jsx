@@ -7,7 +7,7 @@ export default function Settings() {
 
   const [dynamicIsland, setDynamicIsland] = useState(() => {
     const saved = localStorage.getItem('settings_dynamicIsland');
-    return saved !== null ? saved === 'true' : true;
+    return saved !== null ? saved === 'true' : false;
   });
 
   useEffect(() => {

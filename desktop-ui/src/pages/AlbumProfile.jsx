@@ -8,7 +8,7 @@ import './AlbumProfile.css';
 export default function AlbumProfile() {
   const { id } = useParams();
   const [album, setAlbum] = useState(null);
-  const { playTrack, currentTrack, isPlaying, togglePlay } = usePlayer();
+  const { playTrack, currentTrack, isPlaying, togglePlay, isShuffle, toggleShuffle } = usePlayer();
   
   const isCurrentAlbumPlaying = currentTrack && album && album.tracks.some(t => t.id === currentTrack.id);
 
@@ -77,12 +77,8 @@ export default function AlbumProfile() {
         <FaRandom 
           className="album-action-icon" 
           size={24} 
-          onClick={() => {
-            if (album.tracks.length > 0) {
-              const shuffled = [...album.tracks].sort(() => 0.5 - Math.random());
-              playTrack(shuffled[0], shuffled);
-            }
-          }}
+          onClick={toggleShuffle}
+          style={{ color: isShuffle ? 'var(--accent-primary)' : '#fff' }}
         />
         <FaEllipsisH className="album-action-icon" size={24} />
         
