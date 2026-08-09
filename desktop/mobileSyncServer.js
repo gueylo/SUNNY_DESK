@@ -80,6 +80,16 @@ class MobileSyncServer extends EventEmitter {
       });
     });
 
+    this.server.on('error', (e) => {
+      if (e.code === 'EADDRINUSE') {
+        console.warn(`Port ${this.port} in use, trying ${this.port + 1}...`);
+        this.port++;
+        this.server.listen(this.port, '0.0.0.0');
+      } else {
+        console.error('Mobile sync server error:', e);
+      }
+    });
+
     this.server.listen(this.port, '0.0.0.0', () => {
       console.log(`Mobile sync server running on ${this.localIp}:${this.port} with PIN ${this.pin}`);
     });
