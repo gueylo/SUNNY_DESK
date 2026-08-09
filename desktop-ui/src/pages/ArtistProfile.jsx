@@ -143,7 +143,7 @@ export default function ArtistProfile() {
                 <div className="artist-track-info">
                   <img src={track.imageUrl} alt={track.title} className="artist-track-img" />
                   <div className="artist-track-title-block">
-                    <div className="artist-track-title" style={{ color: index === 0 ? 'var(--accent-primary)' : '#fff' }}>
+                    <div className="artist-track-title" style={{ color: currentTrack?.id === track.id ? 'var(--accent-primary)' : '#fff' }}>
                       {track.title}
                     </div>
                     <div className="artist-track-explicit">E</div>

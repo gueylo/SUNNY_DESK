@@ -140,7 +140,7 @@ export default function AlbumProfile() {
               {/* Only show track image if we want to treat it like a playlist where songs can come from different albums. Since it's an album, we can skip it, but to mimic the screenshot exactly which has images for each track, we'll show it. */}
               <img src={track.imageUrl || album.imageUrl} alt={track.title} className="album-track-info-img" />
               <div className="album-track-title-block">
-                <div className="album-track-title" style={{ color: index === 0 ? 'var(--accent-primary)' : '#fff' }}>
+                <div className="album-track-title" style={{ color: currentTrack?.id === track.id ? 'var(--accent-primary)' : '#fff' }}>
                   {track.title}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center' }}>

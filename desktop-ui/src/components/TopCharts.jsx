@@ -1,8 +1,10 @@
 import React from 'react';
 import './TopCharts.css';
 import { FiPlay, FiPlus } from 'react-icons/fi';
+import { usePlayer } from '../context/PlayerContext';
 
 export default function TopCharts({ tracks = [], onPlay }) {
+  const { currentTrack } = usePlayer();
   if (!tracks.length) return null;
 
   return (
@@ -18,7 +20,7 @@ export default function TopCharts({ tracks = [], onPlay }) {
             <div className="chart-index">0{index + 1}</div>
             <img src={track.imageUrl} alt={track.title} className="chart-img" />
             <div className="chart-info">
-              <div className="chart-title">{track.title}</div>
+              <div className="chart-title" style={{ color: currentTrack?.id === track.id ? 'var(--accent-primary)' : 'inherit' }}>{track.title}</div>
               <div className="chart-artist">{track.artist}</div>
             </div>
             <div className="chart-time">{Math.floor(track.duration / 60)}:{(track.duration % 60).toString().padStart(2, '0')}</div>

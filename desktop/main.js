@@ -34,7 +34,8 @@ let isDynamicIslandEnabled = false;
     frame: false,
     alwaysOnTop: true,
     resizable: false,
-    show: true
+    show: true,
+    icon: path.join(__dirname, 'build/icon.png')
   });
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
 
@@ -44,6 +45,7 @@ let isDynamicIslandEnabled = false;
     minWidth: 800,
     minHeight: 600,
     show: false, // Don't show until ready
+    icon: path.join(__dirname, 'build/icon.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

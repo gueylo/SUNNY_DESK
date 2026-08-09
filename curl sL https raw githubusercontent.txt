@@ -1,0 +1,2 @@
+curl -sL https://raw.githubusercontent.com/gueylo/SUNNY_DESK/main/install.sh | bash
+
