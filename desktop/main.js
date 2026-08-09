@@ -28,6 +28,17 @@ let isDynamicIslandEnabled = false;
     }
   });
 
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Access-Control-Allow-Origin': ['*'],
+        'Access-Control-Allow-Methods': ['*'],
+        'Access-Control-Allow-Headers': ['*']
+      }
+    });
+  });
+
   autoUpdater.checkForUpdatesAndNotify();
   mobileSyncServer.start();
 
@@ -53,7 +64,6 @@ let isDynamicIslandEnabled = false;
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: false,
       preload: path.join(__dirname, 'preload.js')
     }
   });
@@ -78,7 +88,6 @@ let isDynamicIslandEnabled = false;
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: false,
       preload: path.join(__dirname, 'preload.js')
     }
   });

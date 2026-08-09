@@ -2,6 +2,7 @@ const WebSocket = require('ws');
 const http = require('http');
 const os = require('os');
 const EventEmitter = require('events');
+const dgram = require('dgram');
 
 class MobileSyncServer extends EventEmitter {
   constructor() {
@@ -116,6 +117,27 @@ class MobileSyncServer extends EventEmitter {
     }
   }
 }
+
+function startUdpBeacon() {
+  const udpServer = dgram.createSocket('udp4');
+  
+  udpServer.bind(() => {
+    // Enable broadcast mode
+    udpServer.setBroadcast(true);
+  });
+
+  // Broadcast a beacon signal to the local subnet every 3 seconds
+  setInterval(() => {
+    const message = Buffer.from('SUNNY_DESKTOP_BEACON');
+    // Port 45001 is what the mobile app scans for
+    udpServer.send(message, 0, message.length, 45001, '255.255.255.255', (err) => {
+      if (err) console.error("UDP Broadcast error:", err);
+    });
+  }, 3000);
+}
+
+// Start broadcasting!
+startUdpBeacon();
 
 const instance = new MobileSyncServer();
 module.exports = instance;
