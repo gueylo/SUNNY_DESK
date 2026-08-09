@@ -5,7 +5,7 @@ const { autoUpdater } = require('electron-updater');
 const mobileSyncServer = require('./mobileSyncServer');
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { secure: true, standard: true, supportFetchAPI: true } }
+  { scheme: 'app', privileges: { secure: true, standard: true, supportFetchAPI: true, corsEnabled: true, allowServiceWorkers: true, bypassCSP: true } }
 ]);
 
 const loadURL = serve({ directory: 'dist' });
