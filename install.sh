@@ -56,6 +56,7 @@ Icon=sunny-plus
 Type=Application
 Terminal=false
 Categories=AudioVideo;Audio;Player;
+StartupWMClass=sunny-plus-desktop
 Comment=The SUNNY+ Music Player
 EOF
 
