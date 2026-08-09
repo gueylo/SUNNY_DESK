@@ -1,8 +1,12 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, nativeImage, protocol } = require('electron');
 const serve = require('electron-serve');
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 const mobileSyncServer = require('./mobileSyncServer');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { secure: true, standard: true, supportFetchAPI: true } }
+]);
 
 const loadURL = serve({ directory: 'dist' });
 
