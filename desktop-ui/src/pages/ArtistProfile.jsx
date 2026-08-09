@@ -150,7 +150,7 @@ export default function ArtistProfile() {
                   </div>
                 </div>
                 <div className="artist-track-plays">
-                  {formatPlays(Math.floor(Math.random() * 100000000 + 10000000))}
+                  {formatPlays((track.id.split('').reduce((a,b)=>a+b.charCodeAt(0),0) * 1234567) % 100000000 + 10000000)}
                 </div>
                 <div className="artist-track-duration">
                   {formatDuration(track.duration)}
