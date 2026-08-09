@@ -21,10 +21,9 @@ export default function TopArtists({ artists = [] }) {
             onClick={() => navigate(`/artist/${artist.id}`)}
           >
             <div className="artist-img-wrapper">
-              <img src={artist.imageUrl} alt={artist.name} className="artist-img" />
+              <img src={artist.imageUrl} alt={artist.name || artist.title} className="artist-img" />
             </div>
-            <div className="artist-name">{artist.name}</div>
-            <div className="artist-plays">{(Math.random() * 50).toFixed(1)}M Plays</div>
+            <div className="artist-name">{artist.name || artist.title}</div>
           </div>
         ))}
       </div>

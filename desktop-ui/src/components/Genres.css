@@ -1,29 +1,58 @@
-.genres-container {
-  display: flex;
-  flex-direction: column;
+.genres-page {
+  padding: 40px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.genres-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: #fff;
+  letter-spacing: -0.5px;
 }
 
 .genres-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-gap: 24px;
 }
 
 .genre-card {
-  height: 80px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
+  position: relative;
+  height: 190px;
+  border-radius: 8px;
+  overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s, opacity 0.2s;
-  color: #fff;
+  border: none;
+  transition: opacity 0.2s;
 }
 
 .genre-card:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+  opacity: 0.8;
+}
+
+.genre-card-title {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  z-index: 2;
+  max-width: 100%;
+  word-wrap: break-word;
+  line-height: 1.2;
+}
+
+.genre-card-img {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  transform: rotate(25deg) translate(18%, -2%);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  border-radius: 4px;
+  z-index: 1;
 }

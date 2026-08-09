@@ -351,3 +351,65 @@ export const getPlaylistsForArtists = async (artists) => {
     return [];
   }
 };
+
+export const getPlaylistsByGenre = async (genreName) => {
+  try {
+    const response = await fetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(genreName)}&limit=30`);
+    if (!response.ok) throw new Error('Failed to fetch genre playlists');
+    const data = await response.json();
+    
+    if (data && data.data) {
+      return data.data.map(pl => ({
+        id: `dz_artist_playlist_${pl.id}`,
+        title: pl.title,
+        artist: pl.user ? pl.user.name : 'Deezer',
+        creator: pl.user ? pl.user.name : 'Deezer',
+        type: 'playlist',
+        imageUrl: pl.picture_xl || pl.picture_big || pl.picture || 'https://via.placeholder.com/250'
+      }));
+    }
+    return [];
+  } catch(e) {
+    console.warn("Failed to get playlists for genre:", e);
+    return [];
+  }
+};
+
+export const getSimilarTracks = async (track) => {
+  try {
+    let artistId = track.originalData?.artist?.id;
+    if (!artistId) {
+      const response = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(track.artist)}`);
+      const data = await response.json();
+      if (data && data.data && data.data.length > 0) {
+        artistId = data.data[0].id;
+      }
+    }
+
+    if (artistId) {
+      const response = await fetch(`https://api.deezer.com/artist/${artistId}/radio`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.data) {
+          return data.data.map(t => ({
+             id: `dz_${t.id}`,
+             title: t.title,
+             artist: t.artist.name,
+             album: t.album.title,
+             duration: t.duration,
+             previewUrl: t.preview,
+             imageUrl: t.album?.cover_xl || t.album?.cover_big || t.album?.cover || 'https://via.placeholder.com/150',
+             provider: 'deezer',
+             type: 'track',
+             originalData: t
+          }));
+        }
+      }
+    }
+    return [];
+  } catch (error) {
+    console.warn("Failed to get similar tracks:", error);
+    return [];
+  }
+};
+

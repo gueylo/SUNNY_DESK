@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import TopArtists from '../components/TopArtists';
 import HorizontalTrackList from '../components/HorizontalTrackList';
 import HeroCarousel from '../components/HeroCarousel';
@@ -6,39 +7,99 @@ import { usePlayer } from '../context/PlayerContext';
 import { getTopArtists, searchDeezer, getTopAlbums, getArtistTopTracks, getPlaylistsForArtists } from '../services/musicMetadataService';
 
 export default function Home() {
-  const [topArtistsData, setTopArtistsData] = useState([]);
-  const [recentMixtapes, setRecentMixtapes] = useState([]);
-  const [artistSpotlight, setArtistSpotlight] = useState([]);
-  const [artistPlaylists, setArtistPlaylists] = useState([]);
+  const [topArtistsData, setTopArtistsData] = useState(() => JSON.parse(localStorage.getItem('home_topArtists') || '[]'));
+  const [recentMixtapes, setRecentMixtapes] = useState(() => JSON.parse(localStorage.getItem('home_recentMixtapes') || '[]'));
+  const [artistSpotlight, setArtistSpotlight] = useState(() => JSON.parse(localStorage.getItem('home_artistSpotlight') || '[]'));
+  const [artistPlaylists, setArtistPlaylists] = useState(() => JSON.parse(localStorage.getItem('home_artistPlaylists') || '[]'));
+  const [followedPlaylists, setFollowedPlaylists] = useState(() => JSON.parse(localStorage.getItem('home_followedPlaylists') || '[]'));
   
-  const { playTrack, recentlyPlayedTracks, followedArtists } = usePlayer();
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+
+  const { playTrack, followedArtists } = usePlayer();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    // 1. Artists
+    // Fetch initial data in the background and update cache
     getTopArtists().then(artists => {
-      setTopArtistsData(artists.slice(0, 10));
+      const top10 = artists.slice(0, 10);
+      setTopArtistsData(top10);
+      localStorage.setItem('home_topArtists', JSON.stringify(top10));
       
+      const sources = (followedArtists && followedArtists.length > 0) ? followedArtists.slice(0, 5) : top10.slice(0, 5);
+      
+      Promise.all(sources.map(async (artist) => {
+        try {
+          const res = await fetch(`https://api.deezer.com/artist/${artist.id}`);
+          const data = await res.json();
+          return {
+            id: artist.id,
+            title: `This is ${artist.title || artist.name}`,
+            artist: artist.title || artist.name,
+            creator: 'SUNNY+',
+            type: 'artist_mix',
+            imageUrl: data.picture_xl || data.picture_big || data.picture || artist.imageUrl
+          };
+        } catch(e) {
+          return {
+            id: artist.id,
+            title: `This is ${artist.title || artist.name}`,
+            artist: artist.title || artist.name,
+            creator: 'SUNNY+',
+            type: 'artist_mix',
+            imageUrl: artist.imageUrl
+          };
+        }
+      })).then(virtualPlaylists => {
+        setArtistPlaylists(virtualPlaylists);
+        localStorage.setItem('home_artistPlaylists', JSON.stringify(virtualPlaylists));
+      });
+      
+      // Fetch Artist Spotlight initially
+      if (top10.length > 0) {
+        getArtistTopTracks(top10[0].id).then(tracks => {
+          const tList = tracks.slice(0, 10);
+          setArtistSpotlight(tList);
+          localStorage.setItem('home_artistSpotlight', JSON.stringify(tList));
+        });
+      }
+
+      // Fetch Playlists from followed artists
       if (followedArtists && followedArtists.length > 0) {
         getPlaylistsForArtists(followedArtists).then(playlists => {
-          setArtistPlaylists(playlists.slice(0, 10));
-        });
-      } else {
-        setArtistPlaylists([]);
-      }
-      
-      // Fetch Artist Spotlight (using the first top artist's tracks)
-      if (artists.length > 0) {
-        getArtistTopTracks(artists[0].id).then(tracks => {
-          setArtistSpotlight(tracks.slice(0, 10));
+          setFollowedPlaylists(playlists);
+          localStorage.setItem('home_followedPlaylists', JSON.stringify(playlists));
         });
       }
     });
 
-    // 2. Recent Mixtapes / Albums
     getTopAlbums().then(albums => {
-      setRecentMixtapes(albums.slice(0, 10));
+      const aList = albums.slice(0, 10);
+      setRecentMixtapes(aList);
+      localStorage.setItem('home_recentMixtapes', JSON.stringify(aList));
     });
-  }, []);
+  }, [followedArtists]); // Update when followed artists changes so banner updates
+
+  // Rotate Artist Spotlight every 5 minutes
+  useEffect(() => {
+    if (topArtistsData.length === 0) return;
+    
+    const interval = setInterval(() => {
+      setSpotlightIndex(prev => {
+        const nextIdx = (prev + 1) % topArtistsData.length;
+        const nextArtist = topArtistsData[nextIdx];
+        if (nextArtist) {
+          getArtistTopTracks(nextArtist.id).then(tracks => {
+            const tList = tracks.slice(0, 10);
+            setArtistSpotlight(tList);
+            localStorage.setItem('home_artistSpotlight', JSON.stringify(tList));
+          });
+        }
+        return nextIdx;
+      });
+    }, 300000); // 5 minutes
+
+    return () => clearInterval(interval);
+  }, [topArtistsData]);
 
   return (
     <div style={{ padding: '0 40px 40px 40px', flex: 1, overflowY: 'auto' }}>
@@ -53,9 +114,19 @@ export default function Home() {
       {/* 2. Artists */}
       <TopArtists artists={topArtistsData} />
 
+      {/* 3. Followed Artist Playlists */}
+      {followedPlaylists && followedPlaylists.length > 0 && (
+        <HorizontalTrackList 
+          title="Playlists From Artists You Follow" 
+          items={followedPlaylists} 
+          isAlbum={true}
+          onPlay={(item) => navigate(`/album/${item.id}`)} 
+        />
+      )}
+
       {/* 4. Artist Spotlight */}
       <HorizontalTrackList 
-        title={topArtistsData.length > 0 ? `Artist Spotlight: ${topArtistsData[0].title}` : 'Artist Spotlight'} 
+        title={topArtistsData.length > 0 && topArtistsData[spotlightIndex] ? `Artist Spotlight: ${topArtistsData[spotlightIndex].title}` : 'Artist Spotlight'} 
         items={artistSpotlight} 
         onPlay={playTrack} 
       />

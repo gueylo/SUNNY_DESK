@@ -1,0 +1,108 @@
+body {
+  /* Ensure the background is totally transparent for the mini window */
+  background: transparent !important;
+  margin: 0;
+  overflow: hidden;
+}
+
+.mini-player-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Make the draggable region the entire container */
+  -webkit-app-region: drag; 
+}
+
+.mini-island {
+  width: 320px;
+  height: 60px;
+  background-color: #000;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  color: #fff;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.mini-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: spin 10s linear infinite;
+  animation-play-state: paused;
+}
+
+.mini-art.playing {
+  animation-play-state: running;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.mini-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mini-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.mini-artist {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.mini-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.mini-btn:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.1);
+}
+
+.mini-btn.play-btn {
+  background: #fff;
+  color: #000;
+  width: 28px;
+  height: 28px;
+}
+
+.mini-btn.play-btn:hover {
+  transform: scale(1.1);
+  background: #fff;
+  color: #000;
+}

@@ -24,7 +24,11 @@ export default function HeroCarousel({ items, onPlay }) {
 
   const handleHeroClick = () => {
     if (currentItem && currentItem.id) {
-      navigate(`/album/${currentItem.id}`);
+      if (currentItem.type === 'artist_mix') {
+        navigate(`/artist/${currentItem.id}`);
+      } else {
+        navigate(`/album/${currentItem.id}`);
+      }
     }
   };
 
@@ -37,11 +41,10 @@ export default function HeroCarousel({ items, onPlay }) {
       <div className="hero-carousel-overlay" />
       
       <div className="hero-carousel-content">
-        <div className="hero-carousel-subtitle">Playlists From Artists You Follow</div>
+        <div className="hero-carousel-subtitle">Featured Artist Mix</div>
         <div className="hero-carousel-title">{currentItem.title}</div>
         <div className="hero-carousel-artist-info">
           <span className="hero-carousel-artist">{currentItem.artist || currentItem.creator}</span>
-          <span className="hero-carousel-plays">{(Math.random() * 100).toFixed(1)}Million Plays</span>
         </div>
         
         <div className="hero-carousel-actions">
@@ -63,20 +66,6 @@ export default function HeroCarousel({ items, onPlay }) {
             <FiHeart size={18} />
           </button>
         </div>
-      </div>
-
-      <div className="hero-carousel-nav" onClick={e => e.stopPropagation()}>
-        <button onClick={(e) => { e.stopPropagation(); handlePrev(); }} className="nav-arrow"><FiChevronUp size={20}/></button>
-        <div className="nav-dots">
-          {items.map((_, idx) => (
-            <div 
-              key={idx} 
-              className={`nav-dot ${idx === activeIndex ? 'active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); setActiveIndex(idx); }}
-            />
-          ))}
-        </div>
-        <button onClick={(e) => { e.stopPropagation(); handleNext(); }} className="nav-arrow"><FiChevronDown size={20}/></button>
       </div>
     </div>
   );

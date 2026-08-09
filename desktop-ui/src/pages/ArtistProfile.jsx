@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getArtistDetails, getArtistTopTracks, getArtistAlbums } from '../services/musicMetadataService';
 import { usePlayer } from '../context/PlayerContext';
 import { MdVerified } from 'react-icons/md';
-import { FaPlay, FaRandom, FaEllipsisH } from 'react-icons/fa';
+import { FaPlay, FaPause, FaRandom, FaEllipsisH } from 'react-icons/fa';
 import './ArtistProfile.css';
 
 export default function ArtistProfile() {
@@ -12,10 +12,11 @@ export default function ArtistProfile() {
   const [topTracks, setTopTracks] = useState([]);
   const [albums, setAlbums] = useState([]);
   const [activeTab, setActiveTab] = useState('songs');
-  const { playTrack, followedArtists, toggleFollowArtist } = usePlayer();
+  const { playTrack, followedArtists, toggleFollowArtist, currentTrack, isPlaying, togglePlay } = usePlayer();
   const navigate = useNavigate();
 
   const isFollowing = artist && followedArtists.some(a => a.id === artist.id);
+  const isCurrentArtistPlaying = currentTrack && artist && (currentTrack.artist === artist.name || currentTrack.originalData?.artist?.id?.toString() === artist.id.replace('artist_', ''));
 
   useEffect(() => {
     if (id) {
@@ -63,12 +64,31 @@ export default function ArtistProfile() {
       <div className="artist-action-bar">
         <div 
           className="artist-play-btn" 
-          onClick={() => topTracks.length > 0 && playTrack(topTracks[0], topTracks)}
+          onClick={() => {
+            if (isCurrentArtistPlaying) {
+              togglePlay();
+            } else if (topTracks.length > 0) {
+              playTrack(topTracks[0], topTracks);
+            }
+          }}
         >
-          <FaPlay color="#000" size={20} style={{ marginLeft: '4px' }} />
+          {isCurrentArtistPlaying && isPlaying ? (
+            <FaPause color="#000" size={20} />
+          ) : (
+            <FaPlay color="#000" size={20} style={{ marginLeft: '4px' }} />
+          )}
         </div>
         
-        <FaRandom className="artist-action-icon" size={24} />
+        <FaRandom 
+          className="artist-action-icon" 
+          size={24} 
+          onClick={() => {
+            if (topTracks.length > 0) {
+              const shuffled = [...topTracks].sort(() => 0.5 - Math.random());
+              playTrack(shuffled[0], shuffled);
+            }
+          }}
+        />
         
         <div 
           className="artist-follow-btn" 

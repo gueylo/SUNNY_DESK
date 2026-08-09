@@ -1,7 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import '../components/Genres.css';
+
+const CARD_COLORS = [
+  '#E13300', '#1E3264', '#E8115B', '#8C1932', 
+  '#006450', '#8400E7', '#BA5D07', '#7358FF', 
+  '#503750', '#AF2896', '#148A08', '#477D95', 
+  '#5179A1', '#8D67AB', '#E91429', '#0D73EC'
+];
 
 export default function Genres() {
   const [genres, setGenres] = useState([]);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get('q')?.toLowerCase() || '';
 
   useEffect(() => {
     fetch('https://api.deezer.com/genre')
@@ -15,46 +27,31 @@ export default function Genres() {
       .catch(console.error);
   }, []);
 
+  const filteredGenres = genres.filter(g => g.name.toLowerCase().includes(query));
+
   return (
-    <div style={{ padding: '40px', flex: 1, overflowY: 'auto' }}>
-      <h2 style={{ fontSize: '32px', fontWeight: '800', marginBottom: '30px' }}>Genres</h2>
+    <div className="genres-page">
+      <h2 className="genres-title">Browse all</h2>
       
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', 
-        gap: '20px' 
-      }}>
-        {genres.map(genre => (
-          <div 
-            key={genre.id}
-            style={{
-              height: '180px',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              position: 'relative',
-              cursor: 'pointer',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.3)',
-              backgroundColor: 'var(--surface-color)'
-            }}
-          >
-            <img 
-              src={genre.picture_medium || genre.picture} 
-              alt={genre.name} 
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-            <div style={{
-              position: 'absolute',
-              bottom: 0, left: 0, right: 0,
-              padding: '20px 15px 15px 15px',
-              background: 'linear-gradient(transparent, rgba(0,0,0,0.9))',
-              fontSize: '18px',
-              fontWeight: '700',
-              color: '#fff'
-            }}>
-              {genre.name}
+      <div className="genres-grid">
+        {filteredGenres.map((genre, index) => {
+          const bgColor = CARD_COLORS[index % CARD_COLORS.length];
+          return (
+            <div 
+              key={genre.id}
+              className="genre-card"
+              style={{ backgroundColor: bgColor }}
+              onClick={() => navigate(`/genre/${encodeURIComponent(genre.name)}`)}
+            >
+              <div className="genre-card-title">{genre.name}</div>
+              <img 
+                src={genre.picture_medium || genre.picture} 
+                alt={genre.name} 
+                className="genre-card-img"
+              />
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

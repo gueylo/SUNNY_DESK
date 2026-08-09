@@ -12,12 +12,27 @@ import Artists from './pages/Artists';
 import ArtistProfile from './pages/ArtistProfile';
 import AlbumProfile from './pages/AlbumProfile';
 import Genres from './pages/Genres';
+import GenreProfile from './pages/GenreProfile';
 import Library from './pages/Library';
+import Downloads from './pages/Downloads';
 import Settings from './pages/Settings';
+import LyricsView from './pages/LyricsView';
+import Queue from './pages/Queue';
+import MiniPlayer from './pages/MiniPlayer';
 import { PlayerProvider } from './context/PlayerContext';
 import { ThemeProvider } from './context/ThemeContext';
 
 function App() {
+  const isMini = window.location.hash.includes('/mini') || window.location.pathname.includes('/mini');
+
+  if (isMini) {
+    return (
+      <ThemeProvider>
+        <MiniPlayer />
+      </ThemeProvider>
+    );
+  }
+
   return (
     <ThemeProvider>
       <PlayerProvider>
@@ -34,9 +49,13 @@ function App() {
                   <Route path="/artist/:id" element={<ArtistProfile />} />
                   <Route path="/album/:id" element={<AlbumProfile />} />
                   <Route path="/genres" element={<Genres />} />
+                  <Route path="/genre/:name" element={<GenreProfile />} />
                   <Route path="/recent" element={<Library />} />
+                  <Route path="/downloads" element={<Downloads />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/lyrics" element={<LyricsView />} />
+                  <Route path="/queue" element={<Queue />} />
                   <Route path="*" element={<Home />} />
                 </Routes>
               </div>

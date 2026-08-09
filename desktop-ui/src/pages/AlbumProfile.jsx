@@ -2,13 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getAlbumDetails, getPlaylistDetails } from '../services/musicMetadataService';
 import { usePlayer } from '../context/PlayerContext';
-import { FaPlay, FaRandom, FaEllipsisH, FaHeart, FaArrowCircleDown, FaSearch, FaRegClock } from 'react-icons/fa';
+import { FaPlay, FaPause, FaRandom, FaEllipsisH, FaHeart, FaArrowCircleDown, FaSearch, FaRegClock } from 'react-icons/fa';
 import './AlbumProfile.css';
 
 export default function AlbumProfile() {
   const { id } = useParams();
   const [album, setAlbum] = useState(null);
-  const { playTrack } = usePlayer();
+  const { playTrack, currentTrack, isPlaying, togglePlay } = usePlayer();
+  
+  const isCurrentAlbumPlaying = currentTrack && album && album.tracks.some(t => t.id === currentTrack.id);
 
   useEffect(() => {
     if (id) {
@@ -54,14 +56,34 @@ export default function AlbumProfile() {
       <div className="album-action-bar">
         <div 
           className="album-play-btn" 
-          onClick={() => album.tracks.length > 0 && playTrack(album.tracks[0], album.tracks)}
+          onClick={() => {
+            if (isCurrentAlbumPlaying) {
+              togglePlay();
+            } else if (album.tracks.length > 0) {
+              playTrack(album.tracks[0], album.tracks);
+            }
+          }}
         >
-          <FaPlay color="#000" size={20} style={{ marginLeft: '4px' }} />
+          {isCurrentAlbumPlaying && isPlaying ? (
+            <FaPause color="#000" size={20} />
+          ) : (
+            <FaPlay color="#000" size={20} style={{ marginLeft: '4px' }} />
+          )}
         </div>
         
         <FaHeart className="album-action-icon" size={28} style={{ color: 'var(--accent-primary)' }} />
         <FaArrowCircleDown className="album-action-icon" size={28} />
-        <FaRandom className="album-action-icon" size={24} />
+        
+        <FaRandom 
+          className="album-action-icon" 
+          size={24} 
+          onClick={() => {
+            if (album.tracks.length > 0) {
+              const shuffled = [...album.tracks].sort(() => 0.5 - Math.random());
+              playTrack(shuffled[0], shuffled);
+            }
+          }}
+        />
         <FaEllipsisH className="album-action-icon" size={24} />
         
         <div style={{ flex: 1 }} />

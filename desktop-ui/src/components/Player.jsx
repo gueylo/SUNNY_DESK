@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
 import './Player.css';
-import { FiRepeat, FiSkipBack, FiPlay, FiPause, FiSkipForward, FiShuffle, FiHeart, FiMic, FiList, FiVolume2, FiMaximize2 } from 'react-icons/fi';
+import { FiRepeat, FiSkipBack, FiPlay, FiPause, FiSkipForward, FiShuffle, FiHeart, FiMic, FiList, FiVolume2, FiDownload } from 'react-icons/fi';
 import { usePlayer } from '../context/PlayerContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function Player() {
+  const navigate = useNavigate();
   const { 
     currentTrack, 
     isPlaying, 
@@ -18,18 +20,18 @@ export default function Player() {
     repeatMode,
     toggleRepeat,
     likedTracks,
-    toggleLikeTrack
+    toggleLikeTrack,
+    volume,
+    setVolume
   } = usePlayer();
 
   const isLiked = currentTrack && likedTracks.some(t => t.id === currentTrack.id);
 
-  if (!currentTrack) {
-    return (
-      <div className="player-container" style={{ justifyContent: 'center', color: '#b3b3b3', fontSize: '14px' }}>
-        Select a track to play
-      </div>
-    );
-  }
+  const displayTrack = currentTrack || {
+    title: 'Ready to Play',
+    artist: 'SUNNY+',
+    imageUrl: 'https://via.placeholder.com/56'
+  };
 
   const handleTimelineClick = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -37,18 +39,26 @@ export default function Player() {
     seekTo(percent * duration);
   };
 
+  const handleVolumeClick = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    let percent = (e.clientX - rect.left) / rect.width;
+    if (percent < 0) percent = 0;
+    if (percent > 1) percent = 1;
+    setVolume(percent);
+  };
+
   return (
     <div className="player-container">
       {/* LEFT: Track Info */}
       <div className="player-left">
         <div className="player-artwork-wrapper">
-          <img src={currentTrack.imageUrl || currentTrack.artwork || 'https://via.placeholder.com/56'} alt="Now Playing" className="player-artwork" />
+          <img src={displayTrack.imageUrl || displayTrack.artwork || 'https://via.placeholder.com/56'} alt="Now Playing" className="player-artwork" />
         </div>
         <div className="player-info">
-          <div className="player-song-title">{currentTrack.title}</div>
-          <div className="player-song-artist">{currentTrack.artist}</div>
+          <div className="player-song-title">{displayTrack.title}</div>
+          <div className="player-song-artist">{displayTrack.artist}</div>
         </div>
-        <button className="player-like-btn" onClick={() => toggleLikeTrack(currentTrack)} style={{ color: isLiked ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
+        <button className="player-like-btn" onClick={() => toggleLikeTrack(displayTrack)} style={{ color: isLiked ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
           <FiHeart fill={isLiked ? 'currentColor' : 'none'} size={16} />
         </button>
       </div>
@@ -72,9 +82,9 @@ export default function Player() {
           <button className="control-btn" onClick={nextTrack}>
             <FiSkipForward size={20} fill="currentColor" />
           </button>
-          <button className="control-btn" onClick={toggleRepeat} style={{ color: repeatMode !== 'off' ? 'var(--accent-primary)' : 'inherit', position: 'relative' }}>
+          <button className="control-btn" onClick={toggleRepeat} style={{ color: repeatMode !== 'off' ? 'var(--accent-primary)' : 'inherit', display: 'flex', alignItems: 'center', gap: '2px' }}>
             <FiRepeat size={16} />
-            {repeatMode === 'one' && <span style={{ position: 'absolute', fontSize: '8px', top: -6 }}>1</span>}
+            {repeatMode === 'one' && <span style={{ fontSize: '10px', fontWeight: 'bold' }}>1</span>}
           </button>
         </div>
         
@@ -89,13 +99,13 @@ export default function Player() {
 
       {/* RIGHT: Extras */}
       <div className="player-right">
-        <button className="right-btn"><FiMic size={16} /></button>
-        <button className="right-btn"><FiList size={16} /></button>
+        <button className="right-btn" onClick={() => navigate('/lyrics')}><FiMic size={16} /></button>
+        <button className="right-btn" onClick={() => navigate('/queue')}><FiList size={16} /></button>
         <button className="right-btn"><FiVolume2 size={16} /></button>
-        <div className="volume-bar">
-          <div className="volume-progress"></div>
+        <div className="volume-bar" onClick={handleVolumeClick}>
+          <div className="volume-progress" style={{ width: `${volume * 100}%` }}></div>
         </div>
-        <button className="right-btn"><FiMaximize2 size={16} /></button>
+        <button className="right-btn"><FiDownload size={16} /></button>
       </div>
     </div>
   );

@@ -36,9 +36,9 @@ export default function Sidebar() {
             <FiClock size={18} />
             <span>Recent</span>
           </NavLink>
-          <NavLink to="/library-albums" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"}>
-            <BiAlbum size={18} />
-            <span>Albums</span>
+          <NavLink to="/downloads" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"}>
+            <FiFolder size={18} />
+            <span>Downloads</span>
           </NavLink>
           <NavLink to="/favorites" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"}>
             <FiHeart size={18} />

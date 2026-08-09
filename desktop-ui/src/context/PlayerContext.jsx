@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { getSimilarTracks } from '../services/musicMetadataService';
 import { resolveListenFreeAudio } from '../services/listenfreeAudioService';
 import { extractJioSaavnAudioUrl } from '../services/jiosaavnAudioService';
 import { resolveSoundCloudAudio } from '../services/soundcloudAudioService';
@@ -20,6 +21,19 @@ export function PlayerProvider({ children }) {
   const [likedTracks, setLikedTracks] = useState([]);
   const [recentlyPlayedTracks, setRecentlyPlayedTracks] = useState([]);
   const [followedArtists, setFollowedArtists] = useState([]);
+  
+  const [volume, setVolumeState] = useState(() => {
+    const savedVol = localStorage.getItem('playerVolume');
+    return savedVol !== null ? parseFloat(savedVol) : 1;
+  });
+
+  const setVolume = (val) => {
+    setVolumeState(val);
+    localStorage.setItem('playerVolume', val.toString());
+    if (audioRef.current) {
+      audioRef.current.volume = val;
+    }
+  };
 
   // Use refs to avoid closure stale state in audio events
   const audioRef = useRef(new Audio());
@@ -35,9 +49,63 @@ export function PlayerProvider({ children }) {
     currentTrackRef.current = currentTrack;
     repeatModeRef.current = repeatMode;
     isShuffleRef.current = isShuffle;
-  }, [queue, currentIndex, currentTrack, repeatMode, isShuffle]);
+    
+    if (currentTrack) {
+      localStorage.setItem('playerState', JSON.stringify({
+        currentTrack,
+        queue,
+        currentIndex
+      }));
+
+      // Update Native OS Taskbar / Tray Media Controls
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: currentTrack.title,
+          artist: currentTrack.artist || 'Unknown Artist',
+          album: currentTrack.album || 'Unknown Album',
+          artwork: [
+            { src: currentTrack.imageUrl, sizes: '512x512', type: 'image/jpeg' }
+          ]
+        });
+      }
+    }
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    }
+
+    // Broadcast state to Mini Window via Electron backend
+    if (window.electronAPI) {
+      window.electronAPI.sendStateUpdate({
+        currentTrack,
+        isPlaying,
+        currentTime,
+        duration
+      });
+    }
+  }, [queue, currentIndex, currentTrack, repeatMode, isShuffle, isPlaying, currentTime, duration]);
+
+  const commandHandlers = useRef({});
+  // We'll populate this just before we return so it has latest functions.
 
   useEffect(() => {
+    // Listen for commands from the Mini Window
+    if (window.electronAPI) {
+      window.electronAPI.onPlayerCommand((command) => {
+        if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
+        if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
+        if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
+      });
+    }
+
+    // Set up Native OS Taskbar / Tray Action Handlers
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => commandHandlers.current.togglePlay && commandHandlers.current.togglePlay());
+      navigator.mediaSession.setActionHandler('pause', () => commandHandlers.current.togglePlay && commandHandlers.current.togglePlay());
+      navigator.mediaSession.setActionHandler('previoustrack', () => commandHandlers.current.prevTrack && commandHandlers.current.prevTrack());
+      navigator.mediaSession.setActionHandler('nexttrack', () => commandHandlers.current.nextTrack && commandHandlers.current.nextTrack());
+    }
+
     // Load local storage data
     try {
       const storedLiked = localStorage.getItem('likedTracks');
@@ -48,9 +116,18 @@ export function PlayerProvider({ children }) {
 
       const storedArtists = localStorage.getItem('followedArtists');
       if (storedArtists) setFollowedArtists(JSON.parse(storedArtists));
+
+      const storedPlayer = localStorage.getItem('playerState');
+      if (storedPlayer) {
+        const state = JSON.parse(storedPlayer);
+        if (state.currentTrack) setCurrentTrack(state.currentTrack);
+        if (state.queue) setQueue(state.queue);
+        if (state.currentIndex !== undefined) setCurrentIndex(state.currentIndex);
+      }
     } catch(e) {}
 
     const audio = audioRef.current;
+    audio.volume = volume;
     
     const onTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
@@ -154,7 +231,7 @@ export function PlayerProvider({ children }) {
     loadAndPlay(track);
   };
 
-  const handleNextTrack = (isAutoAdvance = false) => {
+  const handleNextTrack = async (isAutoAdvance = false) => {
     const q = queueRef.current;
     if (q.length === 0) return;
 
@@ -176,6 +253,28 @@ export function PlayerProvider({ children }) {
       } else if (!isAutoAdvance) {
         playIndex(0);
         setTimeout(() => audioRef.current.pause(), 100);
+      } else {
+        // ENDLESS PLAY: Automatically fetch and append similar tracks
+        const similar = await getSimilarTracks(currentTrackRef.current);
+        if (similar && similar.length > 0) {
+          const existingIds = new Set(q.map(t => t.id));
+          const newTracks = similar.filter(t => !existingIds.has(t.id));
+          
+          if (newTracks.length > 0) {
+            const updatedQueue = [...q, ...newTracks];
+            setQueue(updatedQueue);
+            queueRef.current = updatedQueue; // immediate update for playIndex
+            playIndex(currentIndexRef.current + 1);
+          } else {
+            // Fallback if no unique tracks found
+            playIndex(0);
+            setTimeout(() => audioRef.current.pause(), 100);
+          }
+        } else {
+          // Fallback if network fails
+          playIndex(0);
+          setTimeout(() => audioRef.current.pause(), 100);
+        }
       }
       return;
     }
@@ -208,8 +307,13 @@ export function PlayerProvider({ children }) {
   };
 
   const togglePlay = () => {
+    if (!audioRef.current.src && currentTrackRef.current) {
+      loadAndPlay(currentTrackRef.current);
+      return;
+    }
+
     if (audioRef.current.paused) {
-      audioRef.current.play();
+      audioRef.current.play().catch(e => console.warn(e));
     } else {
       audioRef.current.pause();
     }
@@ -244,6 +348,12 @@ export function PlayerProvider({ children }) {
   const toggleShuffle = () => setIsShuffle(s => !s);
   const toggleRepeat = () => setRepeatMode(r => r === 'off' ? 'all' : r === 'all' ? 'one' : 'off');
 
+  commandHandlers.current = {
+    togglePlay,
+    nextTrack: () => handleNextTrack(false),
+    prevTrack
+  };
+
   return (
     <PlayerContext.Provider value={{
       currentTrack,
@@ -266,7 +376,9 @@ export function PlayerProvider({ children }) {
       toggleLikeTrack,
       recentlyPlayedTracks,
       followedArtists,
-      toggleFollowArtist
+      toggleFollowArtist,
+      volume,
+      setVolume
     }}>
       {children}
     </PlayerContext.Provider>
