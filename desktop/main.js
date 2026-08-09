@@ -28,7 +28,10 @@ let isDynamicIslandEnabled = false;
     }
   });
 
-  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+  const filter = {
+    urls: ['http://*/*', 'https://*/*']
+  };
+  session.defaultSession.webRequest.onHeadersReceived(filter, (details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
