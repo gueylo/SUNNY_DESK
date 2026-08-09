@@ -26,14 +26,13 @@ export function PlayerProvider({ children }) {
   const [downloadedTrackIds, setDownloadedTrackIds] = useState(new Set());
   const [downloadedTracks, setDownloadedTracks] = useState([]);
   
-  const [volume, setVolumeState] = useState(() => {
-    const savedVol = localStorage.getItem('playerVolume');
-    return savedVol !== null ? parseFloat(savedVol) : 1;
-  });
+  const [volume, setVolumeState] = useState(1);
 
   const setVolume = (val) => {
     setVolumeState(val);
-    localStorage.setItem('playerVolume', val.toString());
+    if (window.electronAPI && window.electronAPI.storeSet) {
+      window.electronAPI.storeSet('playerVolume', val.toString());
+    }
     if (audioRef.current) {
       audioRef.current.volume = val;
     }
@@ -55,11 +54,13 @@ export function PlayerProvider({ children }) {
     isShuffleRef.current = isShuffle;
     
     if (currentTrack) {
-      localStorage.setItem('playerState', JSON.stringify({
-        currentTrack,
-        queue,
-        currentIndex
-      }));
+      if (window.electronAPI && window.electronAPI.storeSet) {
+        window.electronAPI.storeSet('playerState', JSON.stringify({
+          currentTrack,
+          queue,
+          currentIndex
+        }));
+      }
 
       // Update Native OS Taskbar / Tray Media Controls
       if ('mediaSession' in navigator) {
@@ -131,33 +132,45 @@ export function PlayerProvider({ children }) {
       navigator.mediaSession.setActionHandler('nexttrack', () => commandHandlers.current.nextTrack && commandHandlers.current.nextTrack());
     }
 
-    // Load local storage data
-    try {
-      const storedLiked = localStorage.getItem('likedTracks');
-      if (storedLiked) setLikedTracks(JSON.parse(storedLiked));
-      
-      const storedLikedAlbums = localStorage.getItem('likedAlbums');
-      if (storedLikedAlbums) setLikedAlbums(JSON.parse(storedLikedAlbums));
-      
-      const storedRecent = localStorage.getItem('recentlyPlayedTracks');
-      if (storedRecent) setRecentlyPlayedTracks(JSON.parse(storedRecent));
+    // Load persistent local storage data from backend
+    const loadSettings = async () => {
+      try {
+        if (!window.electronAPI || !window.electronAPI.storeGet) return;
+        
+        const vol = await window.electronAPI.storeGet('playerVolume');
+        if (vol !== null) {
+          setVolumeState(parseFloat(vol));
+          if (audioRef.current) audioRef.current.volume = parseFloat(vol);
+        }
 
-      const storedArtists = localStorage.getItem('followedArtists');
-      if (storedArtists) setFollowedArtists(JSON.parse(storedArtists));
+        const storedLiked = await window.electronAPI.storeGet('likedTracks');
+        if (storedLiked) setLikedTracks(JSON.parse(storedLiked));
+        
+        const storedLikedAlbums = await window.electronAPI.storeGet('likedAlbums');
+        if (storedLikedAlbums) setLikedAlbums(JSON.parse(storedLikedAlbums));
+        
+        const storedRecent = await window.electronAPI.storeGet('recentlyPlayedTracks');
+        if (storedRecent) setRecentlyPlayedTracks(JSON.parse(storedRecent));
 
-      const storedPlayer = localStorage.getItem('playerState');
-      if (storedPlayer) {
-        const state = JSON.parse(storedPlayer);
-        if (state.currentTrack) setCurrentTrack(state.currentTrack);
-        if (state.queue) setQueue(state.queue);
-        if (state.currentIndex !== undefined) setCurrentIndex(state.currentIndex);
-      }
+        const storedArtists = await window.electronAPI.storeGet('followedArtists');
+        if (storedArtists) setFollowedArtists(JSON.parse(storedArtists));
+
+        const storedPlayer = await window.electronAPI.storeGet('playerState');
+        if (storedPlayer) {
+          const state = JSON.parse(storedPlayer);
+          if (state.currentTrack) setCurrentTrack(state.currentTrack);
+          if (state.queue) setQueue(state.queue);
+          if (state.currentIndex !== undefined) setCurrentIndex(state.currentIndex);
+        }
+      } catch(e) {}
+    };
+    loadSettings();
 
       getDownloadedTracks().then(tracks => {
         setDownloadedTrackIds(new Set(tracks.map(t => t.id)));
         setDownloadedTracks(tracks);
       });
-    } catch(e) {}
+
 
     const audio = audioRef.current;
     audio.volume = volume;
@@ -210,7 +223,9 @@ export function PlayerProvider({ children }) {
     setRecentlyPlayedTracks(prev => {
       const filtered = prev.filter(t => t.id !== track.id);
       const next = [track, ...filtered].slice(0, 20);
-      localStorage.setItem('recentlyPlayedTracks', JSON.stringify(next));
+      if (window.electronAPI && window.electronAPI.storeSet) {
+        window.electronAPI.storeSet('recentlyPlayedTracks', JSON.stringify(next));
+      }
       return next;
     });
 
@@ -367,7 +382,9 @@ export function PlayerProvider({ children }) {
     setLikedTracks(prev => {
       const isLiked = prev.some(t => t.id === track.id);
       const next = isLiked ? prev.filter(t => t.id !== track.id) : [track, ...prev];
-      localStorage.setItem('likedTracks', JSON.stringify(next));
+      if (window.electronAPI && window.electronAPI.storeSet) {
+        window.electronAPI.storeSet('likedTracks', JSON.stringify(next));
+      }
       return next;
     });
   };
@@ -378,7 +395,9 @@ export function PlayerProvider({ children }) {
       const next = isFollowing 
         ? prev.filter(a => a.id !== artistObj.id)
         : [{ id: artistObj.id, title: artistObj.name || artistObj.title, imageUrl: artistObj.imageUrl }, ...prev];
-      localStorage.setItem('followedArtists', JSON.stringify(next));
+      if (window.electronAPI && window.electronAPI.storeSet) {
+        window.electronAPI.storeSet('followedArtists', JSON.stringify(next));
+      }
       return next;
     });
   };
@@ -387,7 +406,9 @@ export function PlayerProvider({ children }) {
     setLikedAlbums(prev => {
       const isLiked = prev.some(a => a.id === albumObj.id);
       const next = isLiked ? prev.filter(a => a.id !== albumObj.id) : [albumObj, ...prev];
-      localStorage.setItem('likedAlbums', JSON.stringify(next));
+      if (window.electronAPI && window.electronAPI.storeSet) {
+        window.electronAPI.storeSet('likedAlbums', JSON.stringify(next));
+      }
       return next;
     });
   };

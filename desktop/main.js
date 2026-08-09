@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, nativeImage, protocol } = require('electron');
 const serve = require('electron-serve');
 const path = require('path');
+const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 const mobileSyncServer = require('./mobileSyncServer');
 
@@ -143,6 +144,101 @@ let isDynamicIslandEnabled = false;
     }
   });
 })();
+
+const getSettingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+const getOfflineAudioPath = () => path.join(app.getPath('userData'), 'offline_audio');
+
+ipcMain.handle('store-get', (event, key) => {
+  try {
+    const data = fs.readFileSync(getSettingsPath(), 'utf-8');
+    const settings = JSON.parse(data);
+    return settings[key] !== undefined ? settings[key] : null;
+  } catch (e) {
+    return null;
+  }
+});
+
+ipcMain.handle('store-set', (event, key, value) => {
+  try {
+    let settings = {};
+    try {
+      settings = JSON.parse(fs.readFileSync(getSettingsPath(), 'utf-8'));
+    } catch(e) {}
+    settings[key] = value;
+    fs.writeFileSync(getSettingsPath(), JSON.stringify(settings));
+    return true;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
+});
+
+ipcMain.handle('save-audio', (event, track, buffer) => {
+  try {
+    const dir = getOfflineAudioPath();
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    
+    let tracks = [];
+    const metaPath = path.join(dir, 'metadata.json');
+    try {
+      tracks = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
+    } catch(e) {}
+    
+    tracks = tracks.filter(t => t.id !== track.id);
+    tracks.push({
+      id: track.id,
+      trackData: track,
+      downloadedAt: Date.now()
+    });
+    fs.writeFileSync(metaPath, JSON.stringify(tracks));
+    
+    fs.writeFileSync(path.join(dir, `${track.id}.blob`), Buffer.from(buffer));
+    return true;
+  } catch(e) {
+    console.error(e);
+    return false;
+  }
+});
+
+ipcMain.handle('get-audio', (event, trackId) => {
+  try {
+    const p = path.join(getOfflineAudioPath(), `${trackId}.blob`);
+    if (fs.existsSync(p)) {
+      return fs.readFileSync(p);
+    }
+  } catch(e) {}
+  return null;
+});
+
+ipcMain.handle('delete-audio', (event, trackId) => {
+  try {
+    const dir = getOfflineAudioPath();
+    const p = path.join(dir, `${trackId}.blob`);
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+    
+    const metaPath = path.join(dir, 'metadata.json');
+    let tracks = [];
+    try {
+      tracks = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
+      tracks = tracks.filter(t => t.id !== trackId);
+      fs.writeFileSync(metaPath, JSON.stringify(tracks));
+    } catch(e) {}
+    
+    return true;
+  } catch(e) {
+    return false;
+  }
+});
+
+ipcMain.handle('get-downloaded-tracks', () => {
+  try {
+    const metaPath = path.join(getOfflineAudioPath(), 'metadata.json');
+    const tracks = JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
+    return tracks.map(t => ({ ...t.trackData, downloadedAt: t.downloadedAt }));
+  } catch(e) {
+    return [];
+  }
+});
 
 // IPC Message Brokering
 ipcMain.on('player-state-update', (event, state) => {
