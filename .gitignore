@@ -3,5 +3,5 @@ dist/
 *.AppImage
 linux/
 windows/
-desktop/
+
 .env
