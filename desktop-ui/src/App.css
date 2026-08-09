@@ -1,0 +1,56 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-color);
+  overflow: hidden;
+}
+
+.main-layout-top {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 40px 40px 40px;
+}
+
+.content-grid {
+  display: flex;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.content-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.content-right {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sidebar-bg);
+}
+
+.bottom-grid {
+  display: flex;
+  gap: 30px;
+}
+
+.genres-section {
+  flex: 1;
+}
+
+.charts-section {
+  flex: 1;
+}

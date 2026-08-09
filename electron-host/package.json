@@ -1,0 +1,36 @@
+{
+  "name": "sunny-plus-desktop",
+  "version": "1.0.0",
+  "description": "SUNNY+ Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.sunnyplus.desktop",
+    "productName": "SUNNY+",
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "AudioVideo"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "gueylo",
+        "repo": "SUNNY_DESK"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-serve": "^1.3.0",
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

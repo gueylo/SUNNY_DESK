@@ -1,0 +1,97 @@
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 40px;
+  width: 100%;
+  position: relative;
+}
+
+.nav-links {
+  display: flex;
+  gap: 25px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-link {
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--accent-primary);
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background-color: var(--surface-color);
+  border-radius: 12px;
+  padding: 12px 20px;
+  width: 500px;
+  max-width: 80%;
+}
+
+.search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  margin-left: 15px;
+  font-size: 15px;
+  width: 100%;
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.nav-icons {
+  display: flex;
+  gap: 15px;
+  color: var(--text-secondary);
+  position: absolute;
+  right: 40px;
+}
+
+.nav-icon {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-icon:hover {
+  color: var(--text-primary);
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--surface-color);
+  padding: 6px 12px 6px 6px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}

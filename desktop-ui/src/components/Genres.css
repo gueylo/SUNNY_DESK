@@ -1,0 +1,29 @@
+.genres-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.genres-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.genre-card {
+  height: 80px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+  color: #fff;
+}
+
+.genre-card:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
