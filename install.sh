@@ -1,68 +1,80 @@
 #!/bin/bash
 set -e
 
+REPO="gueylo/SUNNY_DESK"
+API_URL="https://api.github.com/repos/$REPO/releases/latest"
+
 echo "====================================="
-echo "   Starting SUNNY+ Installation...   "
+echo "   Installing SUNNY+ Desktop App     "
 echo "====================================="
 
-# Check for Node.js and npm
-if ! command -v npm &> /dev/null; then
-    echo "Error: npm is not installed. Please install Node.js and npm first."
+# Detect OS
+OS="$(uname -s)"
+ARCH="$(uname -m)"
+
+if [ "$OS" = "Linux" ]; then
+    echo "Detected Linux ($ARCH)."
+    
+    # We only support Debian/Ubuntu based via .deb for automated install right now
+    if ! command -v dpkg &> /dev/null; then
+        echo "Error: Only Debian/Ubuntu based Linux distributions are supported via this script."
+        echo "Please download the AppImage manually from the GitHub releases page."
+        exit 1
+    fi
+    
+    echo "Fetching latest release information..."
+    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".deb" | grep "amd64" | cut -d '"' -f 4 | head -n 1)
+    
+    if [ -z "$DOWNLOAD_URL" ]; then
+        # Try generic .deb if amd64 specific is not found
+        DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".deb" | cut -d '"' -f 4 | head -n 1)
+    fi
+    
+    if [ -z "$DOWNLOAD_URL" ]; then
+        echo "Error: Could not find a .deb release asset for Linux."
+        exit 1
+    fi
+    
+    TMP_DEB="/tmp/sunny_plus_latest.deb"
+    echo "Downloading: $DOWNLOAD_URL"
+    curl -L -o "$TMP_DEB" "$DOWNLOAD_URL"
+    
+    echo "Installing..."
+    sudo dpkg -i "$TMP_DEB" || sudo apt-get install -f -y
+    
+    rm "$TMP_DEB"
+    echo "Installation Complete! You can now launch SUNNY+."
+
+elif [ "$OS" = "Darwin" ]; then
+    echo "Detected macOS."
+    
+    echo "Fetching latest release information..."
+    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".dmg" | cut -d '"' -f 4 | head -n 1)
+    
+    if [ -z "$DOWNLOAD_URL" ]; then
+        echo "Error: Could not find a .dmg release asset for macOS."
+        exit 1
+    fi
+    
+    TMP_DMG="/tmp/sunny_plus_latest.dmg"
+    echo "Downloading: $DOWNLOAD_URL"
+    curl -L -o "$TMP_DMG" "$DOWNLOAD_URL"
+    
+    echo "Mounting DMG..."
+    MOUNT_POINT=$(hdiutil attach "$TMP_DMG" | grep -o '/Volumes/.*')
+    
+    echo "Installing to /Applications..."
+    # Usually the app is named SUNNY+.app or something similar inside the DMG
+    cp -R "$MOUNT_POINT"/*.app /Applications/
+    
+    echo "Unmounting DMG..."
+    hdiutil detach "$MOUNT_POINT"
+    rm "$TMP_DMG"
+    
+    echo "Installation Complete! You can find SUNNY+ in your Applications folder."
+
+else
+    echo "Unsupported OS: $OS"
+    echo "Please visit https://github.com/$REPO/releases to download the app manually."
     exit 1
 fi
-
-# 1. Clone the repository
-if [ -d "SUNNY_DESK" ]; then
-    echo "Directory SUNNY_DESK already exists. Updating..."
-    cd SUNNY_DESK
-    git pull
-else
-    echo "Cloning the repository..."
-    git clone https://github.com/gueylo/SUNNY_DESK.git
-    cd SUNNY_DESK
-fi
-
-# 2. Install Dependencies
-echo "Installing UI dependencies..."
-cd desktop-ui
-npm install
-
-echo "Installing Desktop dependencies..."
-cd ../desktop
-npm install
-
-# 3. Build the Linux AppImage
-echo "Building the Linux AppImage (this may take a minute)..."
-npm run build:linux
-cd ..
-
-# 4. Install Desktop Shortcut
-echo "Adding SUNNY+ to your application menu..."
-mkdir -p ~/.local/share/applications/
-mkdir -p ~/.local/share/icons/
-
-# Copy the icon
-cp desktop/build/icon.png ~/.local/share/icons/sunny-plus.png
-
-# Ensure the AppImage is executable
-chmod +x linux/SUNNY+-1.0.0.AppImage
-
-# Create the .desktop file
-cat << EOF > ~/.local/share/applications/sunny-plus.desktop
-[Desktop Entry]
-Name=SUNNY+
-Exec="$(pwd)/linux/SUNNY+-1.0.0.AppImage" --no-sandbox
-Icon=sunny-plus
-Type=Application
-Terminal=false
-Categories=AudioVideo;Audio;Player;
-StartupWMClass=sunny-plus-desktop
-Comment=The SUNNY+ Music Player
-EOF
-
-update-desktop-database ~/.local/share/applications/ || true
-
-echo "====================================="
-echo " Installation Complete! "
-echo " You can now launch SUNNY+ from your application menu!"
-echo "====================================="
