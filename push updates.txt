@@ -1,5 +1,0 @@
-git add .
-git commit -m "My new update"
-git tag v1.0.0
-git push origin main --tags
-
