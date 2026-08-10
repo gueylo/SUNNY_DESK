@@ -1,9 +1,12 @@
+import { apiFetch } from '../services/apiFetch';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { getSimilarTracks } from '../services/musicMetadataService';
 import { resolveListenFreeAudio } from '../services/listenfreeAudioService';
 import { extractJioSaavnAudioUrl } from '../services/jiosaavnAudioService';
 import { resolveSoundCloudAudio } from '../services/soundcloudAudioService';
 import { saveTrack, getTrackAudio, getDownloadedTracks, deleteTrack } from '../services/offlineAudioService';
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 
 const PlayerContext = createContext();
 
@@ -30,9 +33,7 @@ export function PlayerProvider({ children }) {
 
   const setVolume = (val) => {
     setVolumeState(val);
-    if (window.electronAPI && window.electronAPI.storeSet) {
-      window.electronAPI.storeSet('playerVolume', val.toString());
-    }
+    invoke('store_set', { key: 'playerVolume', value: val.toString() }).catch(console.error);
     if (audioRef.current) {
       audioRef.current.volume = val;
     }
@@ -54,13 +55,11 @@ export function PlayerProvider({ children }) {
     isShuffleRef.current = isShuffle;
     
     if (currentTrack) {
-      if (window.electronAPI && window.electronAPI.storeSet) {
-        window.electronAPI.storeSet('playerState', JSON.stringify({
-          currentTrack,
-          queue,
-          currentIndex
-        }));
-      }
+      invoke('store_set', { key: 'playerState', value: JSON.stringify({
+        currentTrack,
+        queue,
+        currentIndex
+      })}).catch(console.error);
 
       // Update Native OS Taskbar / Tray Media Controls
       if ('mediaSession' in navigator) {
@@ -79,50 +78,46 @@ export function PlayerProvider({ children }) {
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
     }
 
-    // Broadcast state to Mini Window via Electron backend
-    if (window.electronAPI) {
-      window.electronAPI.sendStateUpdate({
-        currentTrack,
-        isPlaying,
-        currentTime,
-        duration
-      });
+    // Broadcast state to Mini Window via backend
+    invoke('player_state_update', { state: {
+      currentTrack,
+      isPlaying,
+      currentTime,
+      duration
+    }}).catch(console.error);
 
-      if (window.electronAPI.syncStateToMobile) {
-        window.electronAPI.syncStateToMobile({
-          currentTrack,
-          isPlaying,
-          currentTime,
-          duration,
-          queue,
-          currentIndex
-        });
-      }
-    }
+    invoke('sync_state_to_mobile', { state: {
+      currentTrack,
+      isPlaying,
+      currentTime,
+      duration,
+      queue,
+      currentIndex
+    }}).catch(console.error);
   }, [queue, currentIndex, currentTrack, repeatMode, isShuffle, isPlaying, currentTime, duration]);
 
   const commandHandlers = useRef({});
   // We'll populate this just before we return so it has latest functions.
 
   useEffect(() => {
-    // Listen for commands from the Mini Window
-    if (window.electronAPI) {
-      window.electronAPI.onPlayerCommand((command) => {
-        if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
-        if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
-        if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
-      });
+    let unlistenPlayerCommand;
+    let unlistenMobileCommand;
 
-      if (window.electronAPI.onMobileCommand) {
-        window.electronAPI.onMobileCommand(({ command, payload }) => {
-          if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
-          if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
-          if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
-          if (command === 'playTrack' && commandHandlers.current.playTrack) commandHandlers.current.playTrack(payload.track, payload.queue);
-          if (command === 'seekTo' && commandHandlers.current.seekTo) commandHandlers.current.seekTo(payload.seconds);
-        });
-      }
-    }
+    listen('player-command', (event) => {
+      const command = event.payload;
+      if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
+      if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
+      if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
+    }).then(unlisten => unlistenPlayerCommand = unlisten);
+
+    listen('on-mobile-command', (event) => {
+      const { command, payload } = event.payload;
+      if (command === 'togglePlay' && commandHandlers.current.togglePlay) commandHandlers.current.togglePlay();
+      if (command === 'next' && commandHandlers.current.nextTrack) commandHandlers.current.nextTrack();
+      if (command === 'prev' && commandHandlers.current.prevTrack) commandHandlers.current.prevTrack();
+      if (command === 'playTrack' && commandHandlers.current.playTrack) commandHandlers.current.playTrack(payload.track, payload.queue);
+      if (command === 'seekTo' && commandHandlers.current.seekTo) commandHandlers.current.seekTo(payload.seconds);
+    }).then(unlisten => unlistenMobileCommand = unlisten);
 
     // Set up Native OS Taskbar / Tray Action Handlers
     if ('mediaSession' in navigator) {
@@ -135,27 +130,25 @@ export function PlayerProvider({ children }) {
     // Load persistent local storage data from backend
     const loadSettings = async () => {
       try {
-        if (!window.electronAPI || !window.electronAPI.storeGet) return;
-        
-        const vol = await window.electronAPI.storeGet('playerVolume');
+        const vol = await invoke('store_get', { key: 'playerVolume' });
         if (vol !== null) {
           setVolumeState(parseFloat(vol));
           if (audioRef.current) audioRef.current.volume = parseFloat(vol);
         }
 
-        const storedLiked = await window.electronAPI.storeGet('likedTracks');
+        const storedLiked = await invoke('store_get', { key: 'likedTracks' });
         if (storedLiked) setLikedTracks(JSON.parse(storedLiked));
         
-        const storedLikedAlbums = await window.electronAPI.storeGet('likedAlbums');
+        const storedLikedAlbums = await invoke('store_get', { key: 'likedAlbums' });
         if (storedLikedAlbums) setLikedAlbums(JSON.parse(storedLikedAlbums));
         
-        const storedRecent = await window.electronAPI.storeGet('recentlyPlayedTracks');
+        const storedRecent = await invoke('store_get', { key: 'recentlyPlayedTracks' });
         if (storedRecent) setRecentlyPlayedTracks(JSON.parse(storedRecent));
 
-        const storedArtists = await window.electronAPI.storeGet('followedArtists');
+        const storedArtists = await invoke('store_get', { key: 'followedArtists' });
         if (storedArtists) setFollowedArtists(JSON.parse(storedArtists));
 
-        const storedPlayer = await window.electronAPI.storeGet('playerState');
+        const storedPlayer = await invoke('store_get', { key: 'playerState' });
         if (storedPlayer) {
           const state = JSON.parse(storedPlayer);
           if (state.currentTrack) setCurrentTrack(state.currentTrack);
@@ -211,6 +204,8 @@ export function PlayerProvider({ children }) {
       audio.removeEventListener('canplay', onCanPlay);
       audio.removeEventListener('error', onError);
       audio.pause();
+      if (unlistenPlayerCommand) unlistenPlayerCommand();
+      if (unlistenMobileCommand) unlistenMobileCommand();
     };
   }, []);
 
@@ -223,9 +218,7 @@ export function PlayerProvider({ children }) {
     setRecentlyPlayedTracks(prev => {
       const filtered = prev.filter(t => t.id !== track.id);
       const next = [track, ...filtered].slice(0, 20);
-      if (window.electronAPI && window.electronAPI.storeSet) {
-        window.electronAPI.storeSet('recentlyPlayedTracks', JSON.stringify(next));
-      }
+      invoke('store_set', { key: 'recentlyPlayedTracks', value: JSON.stringify(next) }).catch(console.error);
       return next;
     });
 
@@ -282,6 +275,24 @@ export function PlayerProvider({ children }) {
     }
     
     loadAndPlay(track);
+  };
+
+  const playNext = (track) => {
+    if (!currentTrackRef.current) {
+      playTrack(track);
+      return;
+    }
+    const q = queueRef.current;
+    const currentIdx = currentIndexRef.current;
+    
+    // Insert after current index
+    const newQueue = [
+      ...q.slice(0, currentIdx + 1),
+      track,
+      ...q.slice(currentIdx + 1)
+    ];
+    setQueue(newQueue);
+    queueRef.current = newQueue;
   };
 
   const handleNextTrack = async (isAutoAdvance = false) => {
@@ -382,9 +393,7 @@ export function PlayerProvider({ children }) {
     setLikedTracks(prev => {
       const isLiked = prev.some(t => t.id === track.id);
       const next = isLiked ? prev.filter(t => t.id !== track.id) : [track, ...prev];
-      if (window.electronAPI && window.electronAPI.storeSet) {
-        window.electronAPI.storeSet('likedTracks', JSON.stringify(next));
-      }
+      invoke('store_set', { key: 'likedTracks', value: JSON.stringify(next) }).catch(console.error);
       return next;
     });
   };
@@ -395,9 +404,7 @@ export function PlayerProvider({ children }) {
       const next = isFollowing 
         ? prev.filter(a => a.id !== artistObj.id)
         : [{ id: artistObj.id, title: artistObj.name || artistObj.title, imageUrl: artistObj.imageUrl }, ...prev];
-      if (window.electronAPI && window.electronAPI.storeSet) {
-        window.electronAPI.storeSet('followedArtists', JSON.stringify(next));
-      }
+      invoke('store_set', { key: 'followedArtists', value: JSON.stringify(next) }).catch(console.error);
       return next;
     });
   };
@@ -406,9 +413,7 @@ export function PlayerProvider({ children }) {
     setLikedAlbums(prev => {
       const isLiked = prev.some(a => a.id === albumObj.id);
       const next = isLiked ? prev.filter(a => a.id !== albumObj.id) : [albumObj, ...prev];
-      if (window.electronAPI && window.electronAPI.storeSet) {
-        window.electronAPI.storeSet('likedAlbums', JSON.stringify(next));
-      }
+      invoke('store_set', { key: 'likedAlbums', value: JSON.stringify(next) }).catch(console.error);
       return next;
     });
   };
@@ -427,7 +432,7 @@ export function PlayerProvider({ children }) {
       
       if (!url) throw new Error("No URL to download");
       
-      const response = await fetch(url);
+      const response = await apiFetch(url);
       if (!response.ok) throw new Error("Failed to fetch audio data");
       
       const blob = await response.blob();
@@ -473,6 +478,7 @@ export function PlayerProvider({ children }) {
       queue,
       currentIndex,
       playTrack,
+      playNext,
       togglePlay,
       nextTrack,
       prevTrack,

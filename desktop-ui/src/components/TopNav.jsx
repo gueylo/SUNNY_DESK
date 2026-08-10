@@ -10,21 +10,38 @@ export default function TopNav() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    setQuery(params.get('q') || '');
-  }, [location]);
+    const q = params.get('q') || '';
+    if (query !== q) {
+      setQuery(q);
+    }
+  }, [location.search]);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      const trimmedQuery = query.trim();
+      const currentQ = new URLSearchParams(location.search).get('q') || '';
+      
+      if (trimmedQuery === currentQ) return;
+      
+      if (!trimmedQuery) {
+        if (location.pathname === '/search') {
+          navigate('/');
+        }
+      } else {
+        if (location.pathname !== '/search') {
+          navigate(`/search?q=${encodeURIComponent(trimmedQuery)}`);
+        } else {
+          navigate(`/search?q=${encodeURIComponent(trimmedQuery)}`, { replace: true });
+        }
+      }
+    }, 400);
+
+    return () => clearTimeout(timeoutId);
+  }, [query, location.pathname, location.search, navigate]);
 
   const handleSearch = (e) => {
     if (e.key === 'Enter') {
-      const q = query.trim();
-      if (!q) {
-        navigate(location.pathname);
-      } else {
-        if (location.pathname === '/') {
-          navigate(`/search?q=${encodeURIComponent(q)}`);
-        } else {
-          navigate(`${location.pathname}?q=${encodeURIComponent(q)}`);
-        }
-      }
+      // The debounce will handle it, but we can fast-track it if needed.
     }
   };
 

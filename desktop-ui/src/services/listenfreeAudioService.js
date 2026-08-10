@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch';
 import { getBestMatch } from '../utils/searchAccuracy';
 
 export const resolveListenFreeAudio = async (track) => {
@@ -7,7 +8,7 @@ export const resolveListenFreeAudio = async (track) => {
         const query = encodeURIComponent(`${track.title} ${track.artist || ''}`);
         const searchUrl = `https://backend.listenfree.in/api/search/songs?query=${query}`;
         
-        const res = await fetch(searchUrl, {
+        const res = await apiFetch(searchUrl, {
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'
             }

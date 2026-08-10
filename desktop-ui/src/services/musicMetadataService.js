@@ -1,6 +1,7 @@
+import { apiFetch } from './apiFetch';
 export const searchDeezer = async (query) => {
   try {
-    const response = await fetch(`https://api.deezer.com/search?q=${encodeURIComponent(query)}`);
+    const response = await apiFetch(`https://api.deezer.com/search?q=${encodeURIComponent(query)}`);
     if (!response.ok) {
       throw new Error(`Deezer API error: ${response.status}`);
     }
@@ -29,7 +30,7 @@ export const searchDeezer = async (query) => {
 
 export const searchITunes = async (query) => {
   try {
-    const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=25`);
+    const response = await apiFetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=25`);
     if (!response.ok) {
       throw new Error(`iTunes API error: ${response.status}`);
     }
@@ -104,7 +105,7 @@ export const getUserLocation = async () => {
         async (position) => {
           try {
             const { latitude, longitude } = position.coords;
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const res = await apiFetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
             if (res.ok) {
               const data = await res.json();
               if (data.address && data.address.country) {
@@ -129,7 +130,7 @@ export const getUserLocation = async () => {
 
     async function fallbackToIp() {
       try {
-        const response = await fetch('http://ip-api.com/json/');
+        const response = await apiFetch('http://ip-api.com/json/');
         if (!response.ok) throw new Error('Failed to get IP location');
         const data = await response.json();
         resolve(data.country || 'Global');
@@ -150,7 +151,7 @@ export const searchPlaylistsByLocation = async (locationString) => {
       query = 'Rwandan hits';
     }
 
-    const response = await fetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(query)}&limit=10`);
+    const response = await apiFetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(query)}&limit=10`);
     if (!response.ok) throw new Error('Failed to search local playlists');
     const data = await response.json();
 
@@ -173,7 +174,7 @@ export const searchPlaylistsByLocation = async (locationString) => {
 
 export const getTopArtists = async () => {
   try {
-    const response = await fetch('https://api.deezer.com/chart/0/artists?limit=100');
+    const response = await apiFetch('https://api.deezer.com/chart/0/artists?limit=100');
     if (!response.ok) throw new Error('Failed to fetch top artists');
     const data = await response.json();
     if (data && data.data) {
@@ -193,7 +194,7 @@ export const getTopArtists = async () => {
 
 export const getTopAlbums = async () => {
   try {
-    const response = await fetch('https://api.deezer.com/chart/0/albums?limit=100');
+    const response = await apiFetch('https://api.deezer.com/chart/0/albums?limit=100');
     if (!response.ok) throw new Error('Failed to fetch top albums');
     const data = await response.json();
     if (data && data.data) {
@@ -214,7 +215,7 @@ export const getTopAlbums = async () => {
 
 export const searchAlbums = async (query) => {
   try {
-    const response = await fetch(`https://api.deezer.com/search/album?q=${encodeURIComponent(query)}`);
+    const response = await apiFetch(`https://api.deezer.com/search/album?q=${encodeURIComponent(query)}`);
     if (!response.ok) throw new Error('Failed to search albums');
     const data = await response.json();
     if (data && data.data) {
@@ -235,7 +236,7 @@ export const searchAlbums = async (query) => {
 
 export const searchArtists = async (query) => {
   try {
-    const response = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}`);
+    const response = await apiFetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}`);
     if (!response.ok) throw new Error('Failed to search artists');
     const data = await response.json();
     if (data && data.data) {
@@ -257,7 +258,7 @@ export const searchArtists = async (query) => {
 export const getArtistDetails = async (artistId) => {
   try {
     const id = artistId.replace('artist_', '');
-    const response = await fetch(`https://api.deezer.com/artist/${id}`);
+    const response = await apiFetch(`https://api.deezer.com/artist/${id}`);
     if (!response.ok) throw new Error('Failed to fetch artist details');
     const data = await response.json();
     return {
@@ -276,7 +277,7 @@ export const getArtistDetails = async (artistId) => {
 export const getArtistTopTracks = async (artistId) => {
   try {
     const id = artistId.replace('artist_', '');
-    const response = await fetch(`https://api.deezer.com/artist/${id}/top?limit=50`);
+    const response = await apiFetch(`https://api.deezer.com/artist/${id}/top?limit=50`);
     if (!response.ok) throw new Error('Failed to fetch artist tracks');
     const data = await response.json();
     
@@ -304,7 +305,7 @@ export const getArtistTopTracks = async (artistId) => {
 export const getAlbumDetails = async (albumId) => {
   try {
     const id = albumId.replace('album_', '');
-    const response = await fetch(`https://api.deezer.com/album/${id}`);
+    const response = await apiFetch(`https://api.deezer.com/album/${id}`);
     if (!response.ok) throw new Error('Failed to fetch album details');
     const data = await response.json();
     
@@ -340,7 +341,7 @@ export const getAlbumDetails = async (albumId) => {
 export const getArtistAlbums = async (artistId) => {
   try {
     const id = artistId.replace('artist_', '');
-    const response = await fetch(`https://api.deezer.com/artist/${id}/albums?limit=50`);
+    const response = await apiFetch(`https://api.deezer.com/artist/${id}/albums?limit=50`);
     if (!response.ok) throw new Error('Failed to fetch artist albums');
     const data = await response.json();
     
@@ -363,7 +364,7 @@ export const getArtistAlbums = async (artistId) => {
 export const getPlaylistDetails = async (playlistId) => {
   try {
     const id = playlistId.replace('dz_artist_playlist_', '').replace('playlist_', '');
-    const response = await fetch(`https://api.deezer.com/playlist/${id}`);
+    const response = await apiFetch(`https://api.deezer.com/playlist/${id}`);
     if (!response.ok) throw new Error('Failed to fetch playlist details');
     const data = await response.json();
     
@@ -400,7 +401,7 @@ export const getPlaylistsForArtists = async (artists) => {
   try {
     if (!artists || artists.length === 0) return [];
     const promises = artists.slice(0, 3).map(artist => 
-      fetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(artist.title || artist.name)}&limit=4`).then(r => r.json()).catch(() => null)
+      apiFetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(artist.title || artist.name)}&limit=4`).then(r => r.json()).catch(() => null)
     );
     const results = await Promise.all(promises);
     
@@ -429,7 +430,7 @@ export const getPlaylistsForArtists = async (artists) => {
 
 export const getPlaylistsByGenre = async (genreName) => {
   try {
-    const response = await fetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(genreName)}&limit=30`);
+    const response = await apiFetch(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(genreName)}&limit=30`);
     if (!response.ok) throw new Error('Failed to fetch genre playlists');
     const data = await response.json();
     
@@ -454,7 +455,7 @@ export const getSimilarTracks = async (track) => {
   try {
     let artistId = track.originalData?.artist?.id;
     if (!artistId) {
-      const response = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(track.artist)}`);
+      const response = await apiFetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(track.artist)}`);
       const data = await response.json();
       if (data && data.data && data.data.length > 0) {
         artistId = data.data[0].id;
@@ -462,7 +463,7 @@ export const getSimilarTracks = async (track) => {
     }
 
     if (artistId) {
-      const response = await fetch(`https://api.deezer.com/artist/${artistId}/radio`);
+      const response = await apiFetch(`https://api.deezer.com/artist/${artistId}/radio`);
       if (response.ok) {
         const data = await response.json();
         if (data && data.data) {
@@ -501,7 +502,7 @@ export const getCachedGenres = async () => {
       return JSON.parse(cached);
     }
     
-    const response = await fetch('https://api.deezer.com/genre');
+    const response = await apiFetch('https://api.deezer.com/genre');
     if (!response.ok) throw new Error('Failed to fetch genres');
     const data = await response.json();
     

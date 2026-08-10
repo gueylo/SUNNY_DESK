@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { FaCoffee, FaInfoCircle, FaDownload, FaSlidersH } from 'react-icons/fa';
+import { invoke } from '@tauri-apps/api/core';
 
 export default function Settings() {
   const { accentColor, changeAccent, availableAccents } = useTheme();
@@ -12,20 +13,14 @@ export default function Settings() {
 
   useEffect(() => {
     // Send initial config on mount
-    if (window.electronAPI && window.electronAPI.updateAdvancedControls) {
-      window.electronAPI.updateAdvancedControls({
-        dynamicIsland
-      });
-    }
+    invoke('update_advanced_controls', { config: { dynamicIsland } }).catch(console.error);
   }, []);
 
   const toggleDynamicIsland = () => {
     const next = !dynamicIsland;
     setDynamicIsland(next);
     localStorage.setItem('settings_dynamicIsland', next);
-    if (window.electronAPI && window.electronAPI.updateAdvancedControls) {
-      window.electronAPI.updateAdvancedControls({ dynamicIsland: next });
-    }
+    invoke('update_advanced_controls', { config: { dynamicIsland: next } }).catch(console.error);
   };
 
   return (

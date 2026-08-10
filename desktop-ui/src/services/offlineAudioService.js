@@ -1,17 +1,24 @@
+import { invoke } from '@tauri-apps/api/core';
+
 export async function saveTrack(track, blob) {
-  if (window.electronAPI && window.electronAPI.saveAudio) {
+  try {
     const arrayBuffer = await blob.arrayBuffer();
-    return window.electronAPI.saveAudio(track, arrayBuffer);
+    const audioData = new Uint8Array(arrayBuffer); // Passes efficiently over Tauri v2 IPC
+    return await invoke('save_audio', { track, audioData });
+  } catch (e) {
+    console.error(e);
+    return false;
   }
-  return false;
 }
 
 export async function getTrackAudio(trackId) {
-  if (window.electronAPI && window.electronAPI.getAudio) {
-    const buffer = await window.electronAPI.getAudio(trackId);
-    if (buffer) {
-      return new Blob([buffer], { type: 'audio/mpeg' });
+  try {
+    const bytes = await invoke('get_audio', { trackId });
+    if (bytes && bytes.length > 0) {
+      return new Blob([new Uint8Array(bytes)], { type: 'audio/mpeg' });
     }
+  } catch (e) {
+    console.error(e);
   }
   return null;
 }
@@ -22,15 +29,9 @@ export async function isDownloaded(trackId) {
 }
 
 export async function deleteTrack(trackId) {
-  if (window.electronAPI && window.electronAPI.deleteAudio) {
-    return window.electronAPI.deleteAudio(trackId);
-  }
-  return false;
+  return await invoke('delete_audio', { trackId }).catch(() => false);
 }
 
 export async function getDownloadedTracks() {
-  if (window.electronAPI && window.electronAPI.getDownloadedTracks) {
-    return window.electronAPI.getDownloadedTracks();
-  }
-  return [];
+  return await invoke('get_downloaded_tracks').catch(() => []);
 }

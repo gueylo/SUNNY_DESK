@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FiPlay, FiPause, FiSkipForward, FiSkipBack } from 'react-icons/fi';
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import './MiniPlayer.css';
 
 export default function MiniPlayer() {
@@ -17,17 +19,18 @@ export default function MiniPlayer() {
       appContainer.style.display = 'block'; // Disable flex layout for mini
     }
 
-    if (window.electronAPI) {
-      window.electronAPI.onStateUpdate((state) => {
-        setPlayerState(state);
-      });
+    let unlistenStateUpdate;
+    listen('sync-state-to-mini', (event) => {
+      setPlayerState(event.payload.state);
+    }).then(unlisten => unlistenStateUpdate = unlisten);
+
+    return () => {
+      if (unlistenStateUpdate) unlistenStateUpdate();
     }
   }, []);
 
   const sendCommand = (cmd) => {
-    if (window.electronAPI) {
-      window.electronAPI.sendCommand(cmd);
-    }
+    invoke('player_command_from_mini', { command: cmd }).catch(console.error);
   };
 
   const { currentTrack, isPlaying } = playerState;
@@ -35,8 +38,21 @@ export default function MiniPlayer() {
   if (!currentTrack) {
     return (
       <div className="mini-player-container">
-        <div className="mini-island" style={{ justifyContent: 'center', fontWeight: '800' }}>
-          SUNNY+
+        <div className="mini-island">
+          <img 
+            src="/logo.png" 
+            alt="cover" 
+            className="mini-art"
+          />
+          <div className="mini-info">
+            <div className="mini-title">SUNNY+</div>
+            <div className="mini-artist">Ready to Play</div>
+          </div>
+          <div className="mini-controls">
+            <button className="mini-btn play-btn" style={{ opacity: 0.5, cursor: 'default' }}>
+              <FiPlay size={14} fill="currentColor" style={{ marginLeft: 2 }} />
+            </button>
+          </div>
         </div>
       </div>
     );

@@ -47,7 +47,7 @@ export default function Player() {
   const displayTrack = currentTrack || {
     title: 'Ready to Play',
     artist: 'SUNNY+',
-    imageUrl: 'https://via.placeholder.com/56'
+    imageUrl: '/logo.png'
   };
 
   const handleTimelineClick = (e) => {
@@ -69,7 +69,7 @@ export default function Player() {
       {/* LEFT: Track Info */}
       <div className="player-left">
         <div className="player-artwork-wrapper">
-          <img src={displayTrack.imageUrl || displayTrack.artwork || 'https://via.placeholder.com/56'} alt="Now Playing" className="player-artwork" />
+          <img src={displayTrack.imageUrl || displayTrack.artwork || '/logo.png'} alt="Now Playing" className="player-artwork" />
         </div>
         <div className="player-info">
           <div className="player-song-title">{displayTrack.title}</div>

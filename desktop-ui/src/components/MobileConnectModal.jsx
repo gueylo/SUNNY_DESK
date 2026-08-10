@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { FiX, FiSmartphone, FiWifi } from 'react-icons/fi';
+import { invoke } from '@tauri-apps/api/core';
 import './MobileConnectModal.css';
 
 export default function MobileConnectModal({ onClose }) {
   const [syncInfo, setSyncInfo] = useState({ ip: '...', port: '...', pin: '...' });
 
   useEffect(() => {
-    if (window.electronAPI && window.electronAPI.getMobileSyncInfo) {
-      window.electronAPI.getMobileSyncInfo().then(info => {
-        if (info) setSyncInfo(info);
-      });
-    }
+    invoke('get_mobile_sync_info').then(info => {
+      if (info) setSyncInfo(info);
+    }).catch(console.error);
   }, []);
 
   return (
@@ -39,10 +38,7 @@ export default function MobileConnectModal({ onClose }) {
             </div>
           </div>
 
-          <div className="info-card secondary">
-            <h3>Desktop IP Address</h3>
-            <p className="ip-display">{syncInfo.ip}:{syncInfo.port}</p>
-          </div>
+
           
           <p className="instruction-text">
             Open the SUNNY+ Mobile app, tap "Connect to Desktop", and enter the 5-digit PIN above.
