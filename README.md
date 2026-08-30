@@ -41,8 +41,6 @@ Built with **Tauri + React + Rust**, SUNNY+ stays lightweight while delivering a
 
 ## 🖼️ Screenshots
 
-> Replace the images below with screenshots from your application.
-
 ### 🎧 Main Player
 
 <p align="center">
