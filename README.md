@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/bea46073-ac96-4378-8f71-1b69a4b42f1c" width="140" alt="SUNNY+ Logo">
+  <img src="https://github.com/user-attachments/assets/bea46073-ac96-4378-8f71-1b69a4b42f1c" width="270" alt="SUNNY+ Logo">
 </p>
 
 <h1 align="center">SUNNY+</h1>
