@@ -5,331 +5,71 @@
 <h1 align="center">SUNNY+</h1>
 
 <p align="center">
-  <strong>A beautiful, fast, and modern desktop music player.</strong>
-  <br>
-  Built with <strong>Tauri</strong>, <strong>React</strong>, and <strong>Rust</strong>.
+  A desktop music player by Gueylord, built with Tauri, React, and Rust.
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a>
-  ·
-  <a href="#features">Features</a>
-  ·
-  <a href="#screenshots">Screenshots</a>
-  ·
-  <a href="#roadmap">Roadmap</a>
+  <a href="https://github.com/gueylo/SUNNY_DESK/releases/latest"><strong>Download SUNNY+ v2.2.13</strong></a>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/github/stars/gueylo/SUNNY_DESK?style=for-the-badge">
-  <img src="https://img.shields.io/github/license/gueylo/SUNNY_DESK?style=for-the-badge">
-  <img src="https://img.shields.io/github/last-commit/gueylo/SUNNY_DESK?style=for-the-badge">
-</p>
+## Download
 
+Choose the installer for your computer from the [latest release](https://github.com/gueylo/SUNNY_DESK/releases/latest).
 
----
+| Platform | Packages |
+| --- | --- |
+| Windows 64-bit | .exe installer or .msi |
+| Linux 64-bit | .deb, .rpm, or .AppImage |
+| macOS Intel and Apple Silicon | Universal .dmg |
 
-## ✨ About
+To update an existing installation, download the latest installer for your platform.
 
-**SUNNY+** is a next-generation desktop music player designed to make listening to music feel simple, beautiful, and effortless.
+## What's new in v2.2.13
 
-It combines a modern interface with powerful playback features including **live search, rich metadata, dynamic playback controls, mini-player mode, interactive queues, offline downloads, and mobile control**.
+- Mobile-style moods, genre customizations, fonts, and playback controls.
+- Full Now Playing page with artwork, lyrics, seeking, and a sleep timer.
+- Darker Sunlit Brown default theme, updated navigation, and song/album favorites.
+- Artist and genre discovery that keeps loading as you browse.
+- Personal playlists, mixes from followed artists, and offline downloads.
+- Phone Connect in Settings for library metadata and mood customizations.
+- Playback prioritizes ListenFree and Audiomack in the mobile app's source order.
+- Fixes for saved-data crashes, Explore links, and recommendation lookups.
+- Startup splash screen, Dynamic Island, and music reels removed.
 
-Built with **Tauri + React + Rust**, SUNNY+ stays lightweight while delivering a smooth desktop experience.
+Music availability depends on the providers and the track.
 
----
+## Phone Connect
 
-## 🖼️ Screenshots
+Open **Settings → Phone Connect** to pair SUNNY+ mobile with this desktop.
 
-### 🎧 Main Player
+The phone sends small, encrypted library updates, including followed artists, favorites, recent plays, playlists, moods, and mood customizations. Updates wait temporarily in the mailbox while the desktop is offline. After the desktop saves an update locally and acknowledges it, that update is deleted from the mailbox. Audio files are not transferred through this mailbox.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/ab9aa561-3345-45f7-a479-fd723f596ec4" width="900" alt="SUNNY+ Main Player" />
-</p>
+## Terminal installation
 
-## 🚀 Features
+The scripts download the current release for your platform.
 
-### 🎶 Dynamic Music Player
-
-A modern playback experience with everything you need:
-
-* Play / pause controls
-* Previous / next track
-* Progress control
-* Volume control
-* Interactive queue
-* Mini-player mode
-* Dynamic Island-style playback interface
-
----
-
-### 🔍 Live Search
-
-Find music quickly with real-time search.
-
-SUNNY+ can retrieve music information and display rich metadata including:
-
-* Album artwork
-* Artist
-* Album
-* Track information
-* Search results
-
----
-
-### 💾 Offline Listening
-
-Download your music and keep it available locally.
-
-**Listen even when you're offline.**
-
-* Local audio storage
-* Offline playback
-* Download management
-* Local caching
-
----
-
-### 📱 Mobile Sync
-
-Turn your phone into a remote control for SUNNY+.
-
-Connect your mobile device to the desktop player using a secure **5-digit PIN**.
-
-Control playback without touching your computer:
-
-**Phone → SUNNY+ Desktop**
-
-* Play / pause
-* Skip tracks
-* Control playback
-* Remote interaction
-
----
-
-### 🔄 OTA Updates
-
-SUNNY+ can update itself automatically using the **Tauri updater system**.
-
-You don't need to manually download every new version.
-
-**New release → Update notification → Install → Restart**
-
----
-
-## ⚡ Built for Performance
-
-SUNNY+ uses **Tauri** instead of a traditional Electron-based desktop architecture.
-
-### Why?
-
-| Technology | Purpose                       |
-| ---------- | ----------------------------- |
-| ⚛️ React   | User interface                |
-| 🦀 Rust    | Native desktop logic          |
-| 🖥️ Tauri  | Desktop application framework |
-| 🎨 CSS     | UI & animations               |
-| 📦 npm     | JavaScript dependencies       |
-
-The result is a desktop application designed to be **fast, lightweight, and resource-efficient**.
-
----
-
-## 💻 Installation
-
-SUNNY+ can be installed directly from your terminal using our installation scripts.
-
-The scripts automatically download the appropriate pre-built release for your platform.
-
-### 🐧 Linux / 🍎 macOS
-
-Open your terminal and run:
+### Linux and macOS
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gueylo/SUNNY_DESK/main/install.sh | bash
 ```
 
-**Linux:** Currently supports Debian/Ubuntu-based distributions using `.deb` packages.
+The Linux script supports Debian/Ubuntu installations through the .deb package. Other Linux packages are available from Releases.
 
-**macOS:** Downloads and installs the `.dmg` application.
-
----
-
-### 🪟 Windows
-
-Open **PowerShell** and run:
+### Windows PowerShell
 
 ```powershell
 Invoke-Expression (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/gueylo/SUNNY_DESK/main/install.ps1").Content
 ```
 
----
-
-## 📦 Manual Installation
-
-You can also download SUNNY+ directly from the project's GitHub Releases.
+## Screenshot
 
 <p align="center">
-
-**Coming soon**
-
+  <img src="https://github.com/user-attachments/assets/ab9aa561-3345-45f7-a479-fd723f596ec4" width="900" alt="SUNNY+ desktop player screenshot from an earlier release">
 </p>
 
-Available packages will include:
+## About this repository
 
-| Platform   | Package            |
-| ---------- | ------------------ |
-| 🐧 Linux   | `.deb`             |
-| 🍎 macOS   | `.dmg`             |
-| 🪟 Windows | `.exe` / installer |
+This repository hosts public installers and release downloads. Application development and GitHub Actions builds live in [SUNNY_DESK_CODE](https://github.com/gueylo/SUNNY_DESK_CODE).
 
----
-
-## 🛠️ Development
-
-Clone the repository:
-
-```bash
-git clone https://github.com/gueylo/SUNNY_DESK.git
-cd SUNNY_DESK
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development environment:
-
-```bash
-npm run tauri dev
-```
-
-Build the application:
-
-```bash
-npm run tauri build
-```
-
----
-
-## 📁 Project Structure
-
-```text
-SUNNY_DESK/
-│
-├── src/                 # React frontend
-├── src-tauri/           # Rust / Tauri backend
-├── public/              # Static assets
-├── docs/
-│   └── screenshots/     # README screenshots
-│
-├── install.sh           # Linux/macOS installer
-├── install.ps1          # Windows installer
-├── package.json
-└── README.md
-```
-
----
-
-## 🗺️ Roadmap
-
-### ✅ Completed
-
-* [x] Desktop music player
-* [x] Live music search
-* [x] Metadata fetching
-* [x] Dynamic player
-* [x] Mini-player
-* [x] Interactive queue
-* [x] Offline downloads
-* [x] Local caching
-* [x] Mobile remote control
-* [x] OTA updates
-
-### 🔮 Coming Next
-
-* [ ] 🎨 More visual themes
-* [ ] 🎵 Advanced playlist management
-* [ ] 📊 Listening statistics
-* [ ] 🔊 Advanced audio controls
-* [ ] 📱 Improved mobile companion
-* [ ] ☁️ Optional cloud synchronization
-* [ ] ⌨️ Global media-key support
-* [ ] 🎛️ More player customization
-
----
-
-## 🔐 Privacy
-
-SUNNY+ is designed with privacy in mind.
-
-Your local music library and downloaded content remain on your device unless a feature explicitly requires network communication.
-
----
-
-## 📸 Want to See SUNNY+ in Action?
-
-Add your best screenshots, animations, or demo video here.
-
-```text
-docs/
-└── screenshots/
-    ├── main-player.png
-    ├── search.png
-    ├── mini-player.png
-    ├── queue.png
-    └── mobile-sync.png
-```
-
-For an even better README, you can add a short demo GIF:
-
-```markdown
-![SUNNY+ Demo](docs/demo.gif)
-```
-
----
-
-## 🤝 Contributing
-
-Contributions, ideas, bug reports, and feature requests are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-
-```bash
-git checkout -b feature/my-feature
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Add my feature"
-```
-
-4. Push your branch
-
-```bash
-git push origin feature/my-feature
-```
-
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-
----
-
-<p align="center">
-  <strong>🎵 SUNNY+</strong>
-  <br />
-  <sub>Music should feel good.</sub>
-</p>
-
-<p align="center">
-  Made with ❤️ by GUEYLORD
-</p>
+[All releases](https://github.com/gueylo/SUNNY_DESK/releases) · [Report an issue](https://github.com/gueylo/SUNNY_DESK/issues)
