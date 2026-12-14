@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gueylo/SUNNY_DESK/releases/latest"><strong>Download SUNNY+ v2.2.13</strong></a>
+  <a href="https://github.com/gueylo/SUNNY_DESK/releases/latest"><strong>Download SUNNY+ v2.2.14</strong></a>
 </p>
 
 ## Download
@@ -24,7 +24,13 @@ Choose the installer for your computer from the [latest release](https://github.
 
 To update an existing installation, download the latest installer for your platform.
 
-## What's new in v2.2.13
+## What's new in v2.2.14
+
+- Phone Connect now preserves playlist track order through reordering and metadata edits.
+- Supports the mobile app's legacy VIBE mood name.
+- Settings and installer metadata show version 2.2.14.
+
+## Desktop features
 
 - Mobile-style moods, genre customizations, fonts, and playback controls.
 - Full Now Playing page with artwork, lyrics, seeking, and a sleep timer.
