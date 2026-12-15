@@ -23,11 +23,11 @@ if [ "$OS" = "Linux" ]; then
     fi
     
     echo "Fetching latest release information..."
-    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".deb" | grep "amd64" | cut -d '"' -f 4 | head -n 1)
+    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep -E '\.deb"' | grep "amd64" | cut -d '"' -f 4 | head -n 1)
     
     if [ -z "$DOWNLOAD_URL" ]; then
         # Try generic .deb if amd64 specific is not found
-        DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".deb" | cut -d '"' -f 4 | head -n 1)
+        DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep -E '\.deb"' | cut -d '"' -f 4 | head -n 1)
     fi
     
     if [ -z "$DOWNLOAD_URL" ]; then
@@ -49,7 +49,7 @@ elif [ "$OS" = "Darwin" ]; then
     echo "Detected macOS."
     
     echo "Fetching latest release information..."
-    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep ".dmg" | cut -d '"' -f 4 | head -n 1)
+    DOWNLOAD_URL=$(curl -s $API_URL | grep "browser_download_url" | grep -E '\.dmg"' | cut -d '"' -f 4 | head -n 1)
     
     if [ -z "$DOWNLOAD_URL" ]; then
         echo "Error: Could not find a .dmg release asset for macOS."
