@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gueylo/SUNNY_DESK/releases/latest"><strong>Download SUNNY+ v2.2.14</strong></a>
+  <a href="https://github.com/gueylo/SUNNY_DESK/releases/latest"><strong>Download SUNNY+ v2.2.15</strong></a>
 </p>
 
 ## Download
@@ -22,13 +22,19 @@ Choose the installer for your computer from the [latest release](https://github.
 | Linux 64-bit | .deb, .rpm, or .AppImage |
 | macOS Intel and Apple Silicon | Universal .dmg |
 
-To update an existing installation, download the latest installer for your platform.
+**Upgrading from v2.2.14 or earlier:** install v2.2.15 manually once to enable the new signed-update setup. Your library and settings remain in the existing app-data folder.
 
-## What's new in v2.2.14
+After that, the installed app checks shortly after startup, every six hours, and when connectivity returns. It downloads signed updates in the background and waits until music has been paused for 15 seconds before installing and restarting. Automatic updates can be disabled in **Settings → Updates**; the manual button installs immediately.
 
-- Phone Connect now preserves playlist track order through reordering and metadata edits.
-- Supports the mobile app's legacy VIBE mood name.
-- Settings and installer metadata show version 2.2.14.
+The browser tester cannot install desktop updates. Your operating system may request its normal installation authorization.
+
+## What's new in v2.2.15
+
+- Working signed updates and a complete public update feed for every desktop package.
+- Automatic background checks and downloads with playback-aware installation.
+- Instant saved Explore content on startup and larger catalog rows.
+- Artwork-driven moving backgrounds, clean rounded covers, and smooth synced lyrics with hidden scrollbars.
+- Settings and installers show version 2.2.15.
 
 ## Desktop features
 
